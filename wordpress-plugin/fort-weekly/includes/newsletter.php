@@ -244,7 +244,10 @@ add_action(
 			update_option( 'fortw_issue_log', array_slice( $log, 0, 52 ), false );
 			$note = array(
 				/* translators: 1: created/updated, 2: campaign name */
-				'message' => sprintf( __( 'Mailchimp draft %1$s: “%2$s”. Review, schedule and send it in Mailchimp.', 'fort-weekly' ), 'created' === $result['action'] ? __( 'created', 'fort-weekly' ) : __( 'updated', 'fort-weekly' ), $result['title'] ),
+				'message' => ! empty( $result['paused'] )
+					/* translators: %s: campaign name */
+					? sprintf( __( 'Paused Mailchimp campaign updated: “%s”. It is still paused: review it and reschedule it in Mailchimp.', 'fort-weekly' ), $result['title'] )
+					: sprintf( __( 'Mailchimp draft %1$s: “%2$s”. Review, schedule and send it in Mailchimp.', 'fort-weekly' ), 'created' === $result['action'] ? __( 'created', 'fort-weekly' ) : __( 'updated', 'fort-weekly' ), $result['title'] ),
 			);
 		}
 		set_transient( 'fortw_mc_result_' . get_current_user_id(), $note, 120 );

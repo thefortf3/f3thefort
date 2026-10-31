@@ -53,8 +53,10 @@ only administrators can import or delete. Give each approver their own account.
 
 **Mailchimp is draft-only.** The plugin creates or updates the coming Sunday's campaign as a draft,
 named like the old app named them ("October 25, 2026"). It never sends, schedules or test-sends,
-and its request helper refuses every Mailchimp `/actions/` endpoint. A campaign that is already
-scheduled or sent in Mailchimp is left alone. Review, schedule and send in Mailchimp.
+and its request helper refuses every Mailchimp `/actions/` endpoint. A **paused** campaign (Mailchimp's
+"Pause & edit" on a scheduled one) is updated and stays paused, for a person to reschedule. One
+that's still **scheduled**, sending or sent is left alone: pause it in Mailchimp first. Review,
+schedule and send in Mailchimp.
 
 ## Times and "Add to calendar"
 

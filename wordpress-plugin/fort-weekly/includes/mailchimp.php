@@ -63,9 +63,11 @@ function fortw_mc_request( $method, $path, $body = null ) {
 }
 
 /**
- * Creates the coming Sunday's campaign as a draft with $html, or updates the draft if one with
- * that name already exists. Refuses (without touching it) if that campaign is already scheduled
- * or sent. Returns array( id, web_id, action: created|updated, title, subject ) or WP_Error.
+ * Creates the coming Sunday's campaign as a draft with $html, or updates it if one with that name
+ * already exists and is a draft or paused (Mailchimp's "pause" is how a scheduled campaign is
+ * edited; it stays paused, and a person reschedules it in Mailchimp). Refuses, without touching
+ * it, one that is still scheduled, sending or sent. Returns array( id, web_id, action:
+ * created|updated, paused (bool), title, subject ) or WP_Error.
  */
 function fortw_mc_save_draft( $html, $today ) {
 	$sunday  = fortw_next_sunday( $today );
@@ -103,9 +105,13 @@ function fortw_mc_save_draft( $html, $today ) {
 	}
 
 	if ( $existing ) {
-		if ( 'save' !== $existing['status'] ) {
+		if ( 'schedule' === $existing['status'] ) {
+			/* translators: %s: campaign name */
+			return new WP_Error( 'fortw_mc_locked', sprintf( __( 'The “%s” campaign is scheduled in Mailchimp, so it was left alone. To update it: pause it in Mailchimp (Pause & edit), save it from here again, then reschedule it in Mailchimp.', 'fort-weekly' ), $title ) );
+		}
+		if ( ! in_array( $existing['status'], array( 'save', 'paused' ), true ) ) {
 			/* translators: 1: campaign name, 2: its Mailchimp status */
-			return new WP_Error( 'fortw_mc_locked', sprintf( __( 'The “%1$s” campaign is already %2$s in Mailchimp, so it was left alone. Change it in Mailchimp if needed.', 'fort-weekly' ), $title, $existing['status'] ) );
+			return new WP_Error( 'fortw_mc_locked', sprintf( __( 'The “%1$s” campaign is already %2$s in Mailchimp, so it was left alone.', 'fort-weekly' ), $title, $existing['status'] ) );
 		}
 		$updated = fortw_mc_request( 'PATCH', '/campaigns/' . rawurlencode( $existing['id'] ), array( 'settings' => $settings ) );
 		if ( is_wp_error( $updated ) ) {
@@ -115,7 +121,7 @@ function fortw_mc_save_draft( $html, $today ) {
 		if ( is_wp_error( $content ) ) {
 			return $content;
 		}
-		return array( 'id' => $existing['id'], 'web_id' => $existing['web_id'] ?? 0, 'action' => 'updated', 'title' => $title, 'subject' => $settings['subject_line'] );
+		return array( 'id' => $existing['id'], 'web_id' => $existing['web_id'] ?? 0, 'action' => 'updated', 'paused' => 'paused' === $existing['status'], 'title' => $title, 'subject' => $settings['subject_line'] );
 	}
 
 	$made = fortw_mc_request(
