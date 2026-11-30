@@ -61,12 +61,6 @@ $bbs     = fort_backblasts( 4 );
 // Who we are: what F3 is and what The Fort is, for anyone landing here for the first time.
 // (The Nan'tan's note, FNG count and shovel flags stay in the newsletter.)
 // The wording is editable in Appearance → Customize → Who we are (inc/helpers.php has the defaults).
-$fs_tiles = array(
-	array( '1st F', __( 'Fitness', 'fort' ), fort_about( 'fort_about_fitness' ) ),
-	array( '2nd F', __( 'Fellowship', 'fort' ), fort_about( 'fort_about_fellowship' ) ),
-	array( '3rd F', __( 'Faith', 'fort' ), fort_about( 'fort_about_faith' ) ),
-);
-$principles = fort_about_principles();
 ?>
 <?php // Veterans can hide this; a slim bar takes its place to bring it back (assets/home.js). ?>
 <p class="fort-about-bar">
@@ -76,35 +70,21 @@ $principles = fort_about_principles();
 <section id="who-we-are" class="fort-about" aria-labelledby="fort-about-title">
 	<button type="button" class="fort-about__hide" aria-controls="who-we-are"><?php esc_html_e( 'Hide this on future visits', 'fort' ); ?> <span aria-hidden="true">✕</span></button>
 	<div class="fort-about__intro">
-		<span class="fort-kicker"><?php esc_html_e( 'Who we are', 'fort' ); ?></span>
-		<h2 id="fort-about-title" class="fort-about__title"><?php echo esc_html( fort_about( 'fort_about_heading' ) ); ?></h2>
-		<p class="fort-about__lede"><?php echo esc_html( fort_about( 'fort_about_f3' ) ); ?></p>
-		<p><?php echo esc_html( fort_about( 'fort_about_fort' ) ); ?></p>
-		<div class="fort-about__fng">
-			<p><?php echo esc_html( fort_about( 'fort_about_fng' ) ); ?></p>
-			<div class="fort-actions">
-				<a class="fort-btn" href="<?php echo esc_url( fort_schedule_url( home_url( '/#workouts' ) ) ); ?>"><?php esc_html_e( 'Find a workout', 'fort' ); ?></a>
-				<a class="fort-more" href="<?php echo esc_url( fort_page_url( 'mission-of-f3', 'https://f3nation.com/' ) ); ?>"><?php esc_html_e( 'More about F3 →', 'fort' ); ?></a>
+		<div class="fort-about__brand">
+			<span class="fort-mark fort-mark--lg" aria-hidden="true"></span>
+			<div>
+				<span class="fort-kicker"><?php esc_html_e( 'Who we are', 'fort' ); ?></span>
+				<h2 id="fort-about-title" class="fort-about__title"><?php echo esc_html( fort_about( 'fort_about_heading' ) ); ?></h2>
 			</div>
 		</div>
+		<p class="fort-about__lede"><?php echo esc_html( fort_about( 'fort_about_f3' ) ); ?></p>
+		<p><?php echo esc_html( fort_about( 'fort_about_fort' ) ); ?></p>
+		<?php if ( fort_about_page_url() ) : ?>
+			<a class="fort-more" href="<?php echo esc_url( fort_about_page_url() ); ?>"><?php esc_html_e( 'What we do in the community →', 'fort' ); ?></a>
+		<?php endif; ?>
+		<?php fort_render_fng_box( array( __( 'More about F3 →', 'fort' ) => fort_page_url( 'mission-of-f3', 'https://f3nation.com/' ) ) ); ?>
 	</div>
-	<div class="fort-about__side">
-		<ul class="fort-fs">
-			<?php foreach ( $fs_tiles as $t ) : ?>
-				<li class="fort-fs__tile">
-					<span class="fort-fs__num"><?php echo esc_html( $t[0] ); ?></span>
-					<span class="fort-fs__name"><?php echo esc_html( $t[1] ); ?></span>
-					<span class="fort-fs__text"><?php echo esc_html( $t[2] ); ?></span>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-		<div class="fort-principles">
-			<a class="fort-label fort-principles__head" href="<?php echo esc_url( fort_page_url( '5-core-principles', home_url( '/#who-we-are' ) ) ); ?>"><?php esc_html_e( 'Every F3 workout is…', 'fort' ); ?></a>
-			<ol class="fort-principles__list">
-				<?php foreach ( $principles as $p ) : ?><li><?php echo esc_html( $p ); ?></li><?php endforeach; ?>
-			</ol>
-		</div>
-	</div>
+	<?php fort_render_about_side(); ?>
 </section>
 
 <div class="fort-columns">

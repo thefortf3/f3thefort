@@ -303,3 +303,46 @@ function fort_event_kind( $type ) {
 	return '';
 }
 
+
+/** The three F tiles and "Every F3 workout is…", from the Customizer's "Who we are" wording. */
+function fort_render_about_side() {
+	$tiles = array(
+		array( '1st F', __( 'Fitness', 'fort' ), fort_about( 'fort_about_fitness' ) ),
+		array( '2nd F', __( 'Fellowship', 'fort' ), fort_about( 'fort_about_fellowship' ) ),
+		array( '3rd F', __( 'Faith', 'fort' ), fort_about( 'fort_about_faith' ) ),
+	);
+	?>
+	<div class="fort-about__side">
+		<ul class="fort-fs">
+			<?php foreach ( $tiles as $t ) : ?>
+				<li class="fort-fs__tile">
+					<span class="fort-fs__num"><?php echo esc_html( $t[0] ); ?></span>
+					<span class="fort-fs__name"><?php echo esc_html( $t[1] ); ?></span>
+					<span class="fort-fs__text"><?php echo esc_html( $t[2] ); ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<div class="fort-principles">
+			<a class="fort-label fort-principles__head" href="<?php echo esc_url( fort_page_url( '5-core-principles', home_url( '/#who-we-are' ) ) ); ?>"><?php esc_html_e( 'Every F3 workout is…', 'fort' ); ?></a>
+			<ol class="fort-principles__list">
+				<?php foreach ( fort_about_principles() as $p ) : ?><li><?php echo esc_html( $p ); ?></li><?php endforeach; ?>
+			</ol>
+		</div>
+	</div>
+	<?php
+}
+
+/** "First time? Just show up…" with the way to the Schedule (and $more: extra links, label => URL). */
+function fort_render_fng_box( $more = array() ) {
+	?>
+	<div class="fort-about__fng">
+		<p><?php echo esc_html( fort_about( 'fort_about_fng' ) ); ?></p>
+		<div class="fort-actions">
+			<a class="fort-btn" href="<?php echo esc_url( fort_schedule_url( home_url( '/#workouts' ) ) ); ?>"><?php esc_html_e( 'Find a workout', 'fort' ); ?></a>
+			<?php foreach ( $more as $label => $url ) : ?>
+				<a class="fort-more" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a>
+			<?php endforeach; ?>
+		</div>
+	</div>
+	<?php
+}

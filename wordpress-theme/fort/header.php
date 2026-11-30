@@ -38,6 +38,7 @@ defined( 'ABSPATH' ) || exit;
 					<li><a href="<?php echo esc_url( fort_schedule_url( home_url( '/#workouts' ) ) ); ?>"<?php echo is_page( 'schedule' ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Schedule', 'fort' ); ?></a></li>
 					<li><a href="<?php echo esc_url( fort_backblasts_url() ); ?>"><?php esc_html_e( 'Backblasts', 'fort' ); ?></a></li>
 					<li><a href="<?php echo esc_url( FORT_STATS_URL ); ?>"<?php echo function_exists( 'fort_stats_is_dashboard' ) && fort_stats_is_dashboard() ? ' aria-current="page"' : ''; ?>><?php echo esc_html( __( 'Stats', 'fort' ) ); ?></a></li>
+					<li><a href="<?php echo esc_url( fort_about_page_url() ?: home_url( '/#who-we-are' ) ); ?>"<?php echo is_page( 'about' ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'About', 'fort' ); ?></a></li>
 				</ul>
 				<?php
 			}

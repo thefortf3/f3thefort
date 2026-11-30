@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FORT_THEME_VERSION', '0.6.0' );
+define( 'FORT_THEME_VERSION', '0.7.0' );
 
 require_once __DIR__ . '/inc/config.php';
 require_once __DIR__ . '/inc/api.php';
@@ -106,6 +106,13 @@ add_action(
 				'description' => __( 'The introduction on the homepage. Leave a box empty to use the default wording.', 'fort' ),
 			)
 		);
+		$wp_customize->add_section(
+			'fort_about_page',
+			array(
+				'title'       => __( 'About page', 'fort' ),
+				'description' => __( 'The page with the address /about/. Its own text, from the page editor, shows below these tiles.', 'fort' ),
+			)
+		);
 		$about_labels = array(
 			'fort_about_heading' => array( __( 'Heading', 'fort' ), 'text' ),
 			'fort_about_f3'      => array( __( 'What is F3', 'fort' ), 'textarea' ),
@@ -115,6 +122,7 @@ add_action(
 			'fort_about_fellowship' => array( __( '2nd F: Fellowship', 'fort' ), 'textarea' ),
 			'fort_about_faith'      => array( __( '3rd F: Faith', 'fort' ), 'textarea' ),
 			'fort_about_principles' => array( __( 'Every F3 workout is…', 'fort' ), 'textarea', __( 'One per line.', 'fort' ) ),
+			'fort_about_community'  => array( __( 'In the community', 'fort' ), 'textarea', __( 'One per line: figure | label | what. For example: ~200 | Turkeys | donated during Thanksgiving', 'fort' ), 'fort_about_page' ),
 		);
 		foreach ( fort_about_defaults() as $key => $default ) {
 			// The box starts with the current wording so it can be tweaked, not retyped. It's only saved

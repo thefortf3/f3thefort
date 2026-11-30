@@ -199,7 +199,43 @@ function fort_about_defaults() {
 				__( 'Ends with a Circle of Trust', 'fort' ),
 			)
 		),
+		// The About page's "In the community" tiles: one per line, "figure | label | what".
+		'fort_about_community'  => implode(
+			"\n",
+			array(
+				__( '~200 | Turkeys | donated during Thanksgiving', 'fort' ),
+				__( '5 | Years | of monthly meal service at Bethel men’s shelter', 'fort' ),
+				__( '10 | Years | working with the Fort Mill Care Center — yard service, fundraising and supply drives', 'fort' ),
+				__( '4 | Years | of a $1k scholarship at each of the Fort Mill high schools', 'fort' ),
+			)
+		),
 	);
+}
+
+/**
+ * The About page's "In the community" tiles, each array( figure, label, what ). A line without
+ * "|" is all "what"; one with a single "|" has no label.
+ */
+function fort_about_community() {
+	$items = array();
+	foreach ( explode( "\n", fort_about( 'fort_about_community' ) ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line, 3 ) );
+		if ( '' === implode( '', $parts ) ) {
+			continue;
+		}
+		if ( 1 === count( $parts ) ) {
+			$parts = array( '', '', $parts[0] );
+		} elseif ( 2 === count( $parts ) ) {
+			$parts = array( $parts[0], '', $parts[1] );
+		}
+		$items[] = $parts;
+	}
+	return $items;
+}
+
+/** The About page's address, or '' when the site has no published page with the slug "about". */
+function fort_about_page_url() {
+	return fort_page_url( 'about', '' );
 }
 
 /** "Every F3 workout is…" as a list: one item per non-blank line. */

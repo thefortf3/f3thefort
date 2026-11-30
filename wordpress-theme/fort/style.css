@@ -2,7 +2,7 @@
 Theme Name: Fort
 Theme URI: https://f3thefort.com
 Description: F3 The Fort — the site The Fort Weekly newsletter summarizes. Events and region info come from the Fort Weekly plugin; workouts and backblast stats come from the stats API; posts and pages work as usual.
-Version: 0.6.0
+Version: 0.7.0
 Requires at least: 6.0
 Requires PHP: 8.3
 Author: F3 The Fort
@@ -139,6 +139,12 @@ a:hover { color: var(--link-hover); }
 .fort-about__fng p { font-size: 17px; }
 .fort-about__fng .fort-actions { margin-top: 0; }
 .fort-about__side { flex: 1 1 360px; display: flex; flex-direction: column; gap: 24px; }
+/* The shield, large: beside the "Who we are" heading, and at the head of the About page. */
+.fort-mark--lg, .fort-mark--xl { -webkit-mask-image: url(assets/fort-logo-lg.png); mask-image: url(assets/fort-logo-lg.png); color: var(--text-bright); }
+.fort-mark--lg { height: 132px; }
+.fort-mark--xl { height: 240px; }
+.fort-about__brand { display: flex; gap: 24px; align-items: center; }
+.fort-about__intro > .fort-more { align-self: flex-start; margin-top: -6px; }
 .fort-fs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .fort-fs__tile { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 18px; row-gap: 2px; align-items: baseline; padding: 18px 20px; background: var(--panel); }
 .fort-fs__num { grid-row: span 2; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--amber); text-transform: uppercase; }
@@ -149,6 +155,21 @@ a:hover { color: var(--link-hover); }
 .fort-principles__list { margin: 0; padding: 0; list-style: none; counter-reset: p; display: grid; gap: 6px; }
 .fort-principles__list li { counter-increment: p; display: grid; grid-template-columns: 28px minmax(0, 1fr); font-size: 16px; line-height: 1.45; color: var(--text); }
 .fort-principles__list li::before { content: counter(p); font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--accent2); line-height: 1.3; }
+
+/* About page: the shield and who we are, the "In the community" tiles, then what F3 is. */
+.fort-aboutpg__hero { display: flex; gap: 48px; align-items: center; padding: 8px 0 24px; }
+.fort-aboutpg__heading { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.fort-aboutpg__heading .fort-kicker { margin-bottom: 0; }
+.fort-aboutpg__title { font-size: 56px; text-transform: uppercase; }
+.fort-aboutpg__lede { margin: 0; font-size: 20px; line-height: 1.6; color: var(--text-bright); }
+.fort-aboutpg__section { margin-top: 64px; }
+.fort-impact { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.fort-impact__item { display: flex; flex-direction: column; gap: 4px; padding: 26px 24px 28px; background: var(--panel); border-top: 3px solid var(--amber); }
+.fort-impact__fig { font-family: var(--display); font-size: 76px; font-weight: 700; line-height: 1; color: var(--amber-bright); }
+.fort-impact__label { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-bright); }
+.fort-impact__text { margin-top: 6px; font-size: 17px; line-height: 1.5; color: var(--text); }
+.fort-aboutpg__prose { max-width: 760px; margin-top: 48px; }
+.fort-aboutpg__f3 { margin-top: 24px; }
 
 .fort-stat__num { font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1; color: var(--text-bright); }
 .fort-stat__num small { font-size: 17px; color: var(--text-mute); font-weight: 400; }
@@ -662,7 +683,7 @@ button.fort-st-seg__opt { background: none; border: 0; border-bottom: 1px solid 
 	/* Two rows: the brand with Submit pinned to its right, then the links three to a row. */
 	.fort-header__inner { padding-top: 12px; padding-bottom: 6px; gap: 6px; }
 	.fort-brand { gap: 10px; font-size: 21px; }
-	.fort-mark { height: 42px; }
+	.fort-brand .fort-mark { height: 42px; }
 	.fort-nav { width: 100%; }
 	.fort-nav__list { width: 100%; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 12px; }
 	.fort-nav__list a { padding: 9px 0; }
@@ -678,6 +699,19 @@ button.fort-st-seg__opt { background: none; border: 0; border-bottom: 1px solid 
 	.fort-about { gap: 28px; }
 	.fort-js .fort-about { padding: 20px 16px 64px; }
 	.fort-about__title { font-size: 30px; }
+	.fort-about__brand { gap: 16px; align-items: flex-start; }
+	.fort-mark--lg { height: 96px; }
+	.fort-aboutpg__hero { flex-direction: column; align-items: flex-start; gap: 24px; padding-bottom: 8px; }
+	.fort-mark--xl { height: 150px; }
+	.fort-aboutpg__title { font-size: 38px; }
+	.fort-aboutpg__lede { font-size: 17px; }
+	.fort-aboutpg__section { margin-top: 48px; }
+	/* Each tile one row: the figure on the left, what it counts beside it. */
+	.fort-impact { gap: 8px; }
+	.fort-impact__item { display: grid; grid-template-columns: 100px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 16px 16px 18px; border-top: 0; border-left: 3px solid var(--amber); }
+	.fort-impact__fig { grid-row: span 2; font-size: 44px; line-height: 0.9; }
+	.fort-impact__label { font-size: 19px; }
+	.fort-impact__text { margin-top: 0; font-size: 16px; }
 	.fort-about__intro p { font-size: 16px; }
 	.fort-fs__tile { grid-template-columns: 52px minmax(0, 1fr); padding: 14px 16px; column-gap: 12px; }
 	.fort-fs__name { font-size: 19px; }
