@@ -133,7 +133,7 @@ add_action(
 				array(
 					'label'       => $about_labels[ $key ][0],
 					'description' => $about_labels[ $key ][2] ?? '',
-					'section'     => 'fort_about',
+					'section'     => $about_labels[ $key ][3] ?? 'fort_about',
 					'type'        => $about_labels[ $key ][1],
 					'input_attrs' => array( 'placeholder' => $default ),
 				)
