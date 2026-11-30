@@ -83,7 +83,7 @@ $principles = fort_about_principles();
 		<div class="fort-about__fng">
 			<p><?php echo esc_html( fort_about( 'fort_about_fng' ) ); ?></p>
 			<div class="fort-actions">
-				<a class="fort-btn" href="<?php echo esc_url( fort_page_url( 'locations', home_url( '/#workouts' ) ) ); ?>"><?php esc_html_e( 'Find a workout', 'fort' ); ?></a>
+				<a class="fort-btn" href="<?php echo esc_url( fort_schedule_url( home_url( '/#workouts' ) ) ); ?>"><?php esc_html_e( 'Find a workout', 'fort' ); ?></a>
 				<a class="fort-more" href="<?php echo esc_url( fort_page_url( 'mission-of-f3', 'https://f3nation.com/' ) ); ?>"><?php esc_html_e( 'More about F3 →', 'fort' ); ?></a>
 			</div>
 		</div>
@@ -154,7 +154,7 @@ $principles = fort_about_principles();
 			<section id="workouts" class="fort-section fort-band">
 				<header class="fort-section__head fort-section__head--accent2">
 					<h2 class="fort-h2"><span class="fort-kicker fort-accent2"><?php esc_html_e( 'In the gloom', 'fort' ); ?></span><?php esc_html_e( 'Upcoming workouts', 'fort' ); ?></h2>
-					<a class="fort-more fort-accent2" href="<?php echo esc_url( fort_page_url( 'schedule', 'https://app.gloomschedule.com/' ) ); ?>"><?php esc_html_e( 'Full schedule →', 'fort' ); ?></a>
+					<a class="fort-more fort-accent2" href="<?php echo esc_url( fort_schedule_url( 'https://app.gloomschedule.com/' ) ); ?>"><?php esc_html_e( 'Full schedule →', 'fort' ); ?></a>
 				</header>
 				<?php fort_render_schedule( $schedule, $schedule['from'] ); ?>
 			</section>

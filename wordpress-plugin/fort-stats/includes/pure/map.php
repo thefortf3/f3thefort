@@ -81,6 +81,7 @@ function fstats_map_payload( array $aos, $today, $now = null ) {
 			'site_qs' => array_values( array_filter( array_map( fn( $q ) => $q['f3_name'] ?? null, (array) ( $a['site_qs'] ?? array() ) ) ) ),
 			'starts'  => '' !== $launch && $launch > $today ? $launch : null,
 			'venue'   => '' !== $venue ? $venue : null,
+			'no_q'    => ! empty( $a['no_q_required'] ), // meets without a Q signing up (e.g. a coffee)
 		);
 		$pt = fstats_map_point( $a['latitude'] ?? null, $a['longitude'] ?? null ) ?? ( $by_venue[ fstats_map_venue_key( $venue ) ] ?? null );
 		if ( ! $pt ) {

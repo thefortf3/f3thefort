@@ -4,7 +4,7 @@ The Fort's stats site inside WordPress. It covers:
 
 - the dashboard (leaderboards, AOs, trends, streaks, FNGs) at **/stats/**;
 - the backblast feed, archive, single backblasts and Q schedule that the Fort theme shows;
-- the AO map data for the theme's **Find a workout** page (`fort_stats_map()`).
+- the AO map data (places, days, site Qs, whether an AO needs a Q) for the theme's **Schedule** page (`fort_stats_map()`).
 
 **The AO map** (`includes/pure/map.php`) comes from GloomSchedule's AO list, the same source as the schedule, not a separate sheet:
 - AOs are grouped into the places they meet: within 25 m, or the same venue within 300 m. Each place is named by the venue its AOs give most often.

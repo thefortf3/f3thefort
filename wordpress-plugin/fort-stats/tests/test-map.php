@@ -26,7 +26,7 @@ function fstats_test_aos() {
 		$ao( 'Currahee', 'Tega Cay Elementary', 35.052878, -81.006324, array( 'Tuesday' ) ),
 		$ao( 'Kitchen Sink', 'Tega Cay Elementary', 35.05277, -81.006375, array( 'Wednesday' ) ),
 		$ao( 'Colosseum', 'Gold Hill Middle', 35.0525, -81.0045, array( 'Tuesday' ) ),
-		$ao( 'The Testament', 'Peach Stand', '35.077155', '-80.934251', array( 'Monday' ), '06:30:00', '3rdF', array( 'launch_date' => '2026-10-27' ) ),
+		$ao( 'The Testament', 'Peach Stand', '35.077155', '-80.934251', array( 'Monday' ), '06:30:00', '3rdF', array( 'launch_date' => '2026-10-27', 'no_q_required' => true ) ),
 	);
 }
 
@@ -68,6 +68,8 @@ fortw_test(
 		$map  = fstats_map_payload( fstats_test_aos(), '2026-10-22', 'now' );
 		$test = $map['sites'][2]['aos'][0];
 		assert_same( array( 'The Testament', '3rd', '2026-10-27' ), array( $test['name'], $test['kind'], $test['starts'] ) );
+		assert_same( true, $test['no_q'], 'needs no Q' );
+		assert_same( false, $map['sites'][0]['aos'][0]['no_q'] );
 		assert_same( array( 35.0525, -80.95017 ), $map['center'] );
 		assert_true( abs( fstats_map_metres( array( 35.0, -81.0 ), array( 35.01, -81.0 ) ) - 1112 ) < 2 );
 		assert_same( null, fstats_map_center( array() ) );
