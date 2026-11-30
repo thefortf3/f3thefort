@@ -47,7 +47,7 @@ $region = fort_region();
 		<?php endif; ?>
 	</div>
 	<div class="fort-wrap fort-footer__base">
-		<span>© <?php echo esc_html( gmdate( 'Y' ) ); ?> THE FORT F3 · FORT MILL · TEGA CAY</span>
+		<span class="fort-footer__sign"><span class="fort-mark" aria-hidden="true"></span><span>© <?php echo esc_html( gmdate( 'Y' ) ); ?> THE FORT F3 · <span class="fort-nowrap">FORT MILL · TEGA CAY</span></span></span>
 		<span><a href="mailto:thefort@f3nation.com">EMAIL</a> <a href="https://www.instagram.com/f3_thefort/">INSTAGRAM</a></span>
 	</div>
 </footer>

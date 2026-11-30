@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 <a class="fort-skip" href="#main"><?php esc_html_e( 'Skip to content', 'fort' ); ?></a>
 <header class="fort-header">
 	<div class="fort-wrap fort-header__inner">
-		<a class="fort-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">F3 <span class="fort-amber">THE FORT</span></a>
+		<a class="fort-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><span class="fort-mark" aria-hidden="true"></span><span class="fort-brand__name">F3 <span class="fort-amber">THE FORT</span></span></a>
 		<nav class="fort-nav" aria-label="<?php esc_attr_e( 'Main', 'fort' ); ?>">
 			<?php
 			if ( has_nav_menu( 'primary' ) ) {
@@ -43,7 +43,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php
 			}
 			?>
-			<a class="fort-btn fort-btn--outline" href="<?php echo esc_url( fort_submit_url() ); ?>"><?php esc_html_e( 'Submit an event', 'fort' ); ?></a>
+			<a class="fort-btn fort-btn--outline" href="<?php echo esc_url( fort_submit_url() ); ?>"><?php esc_html_e( 'Submit', 'fort' ); ?><span class="fort-btn__more"> <?php esc_html_e( 'an event', 'fort' ); ?></span></a>
 		</nav>
 	</div>
 </header>

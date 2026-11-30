@@ -77,13 +77,23 @@ a:hover { color: var(--link-hover); }
 
 /* Header */
 .fort-header { border-bottom: 1px solid var(--line); }
-.fort-header__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 22px; padding-bottom: 22px; }
-.fort-brand { font-family: var(--display); font-size: 24px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-bright); }
+.fort-header__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 16px; padding-bottom: 16px; }
+.fort-brand { display: inline-flex; align-items: center; gap: 14px; font-family: var(--display); font-size: 24px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-bright); }
+/* The Fort's shield (assets/fort-logo.png, cut from the 2017 logo). Drawn as a mask so it takes the
+   text colour of whatever style is showing, light pages included. 219×240 is the file's shape. */
+.fort-mark { display: block; flex: none; height: 56px; aspect-ratio: 219 / 240; background: currentColor; -webkit-mask: url(assets/fort-logo.png) center / contain no-repeat; mask: url(assets/fort-logo.png) center / contain no-repeat; }
 .fort-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
 .fort-nav__list { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 0; list-style: none; }
 .fort-nav__list a { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); padding: 8px 0; display: inline-block; }
-.fort-nav__list a:hover, .fort-nav__list .current-menu-item a { color: var(--text-bright); }
+.fort-nav__list a:hover, .fort-nav__list a[aria-current], .fort-nav__list .current-menu-item a { color: var(--text-bright); }
 .fort-nav .fort-btn { padding: 11px 16px; }
+/* Too narrow for one row (under ~1080px): Submit is pinned beside the brand and the links get the
+   row below, instead of wrapping into a third row. Phones adjust this further down. */
+@media (max-width: 1080px) {
+	.fort-header__inner { position: relative; }
+	.fort-nav { width: 100%; }
+	.fort-nav .fort-btn { position: absolute; top: 21px; right: 32px; }
+}
 
 /* Homepage */
 .fort-home { padding-top: 48px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 80px; }
@@ -642,16 +652,25 @@ button.fort-st-seg__opt { background: none; border: 0; border-bottom: 1px solid 
 .fort-footer__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
 .fort-footer__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 20px; padding-bottom: 40px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--text-mute); }
 .fort-footer__base a { margin-left: 16px; }
+.fort-footer__base { align-items: center; }
+.fort-footer__sign { display: inline-flex; align-items: center; gap: 12px; }
+.fort-footer__sign .fort-mark { height: 38px; color: var(--text-dim); }
+.fort-nowrap { white-space: nowrap; }
 
 /* Phones */
 @media (max-width: 720px) {
 	body { font-size: 16px; }
 	.fort-wrap { padding-left: 16px; padding-right: 16px; }
-	.fort-header__inner { padding-top: 14px; padding-bottom: 14px; gap: 10px; }
-	.fort-nav { width: 100%; justify-content: space-between; gap: 10px 16px; }
-	.fort-nav__list { gap: 2px 16px; }
-	.fort-nav__list a { font-size: 11px; letter-spacing: 0.06em; }
-	.fort-nav .fort-btn { padding: 9px 12px; font-size: 11px; }
+	/* Two rows: the brand with Submit pinned to its right, then the links three to a row. */
+	.fort-header__inner { padding-top: 12px; padding-bottom: 6px; gap: 6px; }
+	.fort-brand { gap: 10px; font-size: 21px; }
+	.fort-mark { height: 42px; }
+	.fort-nav { width: 100%; }
+	.fort-nav__list { width: 100%; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 12px; }
+	.fort-nav__list a { padding: 9px 0; }
+	/* Flex centres the label whatever padding a style gives buttons; gap stands in for the space
+	   before "an event", which flex drops. */
+	.fort-nav .fort-btn { top: 12px; right: 16px; height: 42px; display: inline-flex; align-items: center; gap: 1ch; padding: 0 12px; }
 	.fort-home { padding-top: 24px; gap: 48px; }
 	.fort-featured__media { height: 240px; max-width: none; }
 	.fort-featured__body { padding: 22px 20px 24px; }
@@ -689,6 +708,10 @@ button.fort-st-seg__opt { background: none; border: 0; border-bottom: 1px solid 
 	.fort-entry__title { font-size: 32px; }
 	.fort-entry__dek { font-size: 18px; }
 	.fort-prose { font-size: 17px; }
+}
+/* Narrow phones: the header's button reads just "Submit" (screen readers still hear "an event"). */
+@media (max-width: 400px) {
+	.fort-btn__more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 .fort-st-note { margin: -14px 0 26px; font-size: 15px; color: var(--text-dim); }
