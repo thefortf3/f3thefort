@@ -184,7 +184,27 @@ function fort_about_defaults() {
 		'fort_about_f3'      => __( 'F3 is a free, peer-led workout group for men. Our three Fs stand for Fitness, Fellowship and Faith, and our mission is to plant, grow and serve small workout groups for men for the invigoration of male community leadership.', 'fort' ),
 		'fort_about_fort'    => __( 'The Fort is the F3 region for Fort Mill and Tega Cay. We work out six days a week at parks, schools and parking lots around town — boot camps, runs, rucks and gear workouts, most starting at 0515 — and stick around for coffee, lunches and Bible studies in between.', 'fort' ),
 		'fort_about_fng'     => __( 'First time? Just show up. No sign-up, no cost, any fitness level. Get there a few minutes early and tell the Q you’re new.', 'fort' ),
+		// The three F tiles' descriptions (their names stay as they are).
+		'fort_about_fitness'    => __( 'Outdoor beatdowns for every fitness level, led by a different man each day. The group stays together.', 'fort' ),
+		'fort_about_fellowship' => __( 'The reason men keep coming back: friendships built in the gloom, over coffee and lunch.', 'fort' ),
+		'fort_about_faith'      => __( 'Something bigger than yourself — Bible studies, service projects, and men showing up for each other.', 'fort' ),
+		// "Every F3 workout is…": one per line.
+		'fort_about_principles' => implode(
+			"\n",
+			array(
+				__( 'Free of charge', 'fort' ),
+				__( 'Open to all men', 'fort' ),
+				__( 'Outdoors, rain or shine, heat or cold', 'fort' ),
+				__( 'Led by the men who post, in rotation — no certification needed', 'fort' ),
+				__( 'Ends with a Circle of Trust', 'fort' ),
+			)
+		),
 	);
+}
+
+/** "Every F3 workout is…" as a list: one item per non-blank line. */
+function fort_about_principles() {
+	return array_values( array_filter( array_map( 'trim', explode( "\n", fort_about( 'fort_about_principles' ) ) ), 'strlen' ) );
 }
 
 function fort_about( $key ) {

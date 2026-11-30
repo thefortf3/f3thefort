@@ -60,18 +60,13 @@ $bbs     = fort_backblasts( 4 );
 <?php
 // Who we are: what F3 is and what The Fort is, for anyone landing here for the first time.
 // (The Nan'tan's note, FNG count and shovel flags stay in the newsletter.)
+// The wording is editable in Appearance → Customize → Who we are (inc/helpers.php has the defaults).
 $fs_tiles = array(
-	array( '1st F', __( 'Fitness', 'fort' ), __( 'Outdoor beatdowns for every fitness level, led by a different man each day. The group stays together.', 'fort' ) ),
-	array( '2nd F', __( 'Fellowship', 'fort' ), __( 'The reason men keep coming back: friendships built in the gloom, over coffee and lunch.', 'fort' ) ),
-	array( '3rd F', __( 'Faith', 'fort' ), __( 'Something bigger than yourself — Bible studies, service projects, and men showing up for each other.', 'fort' ) ),
+	array( '1st F', __( 'Fitness', 'fort' ), fort_about( 'fort_about_fitness' ) ),
+	array( '2nd F', __( 'Fellowship', 'fort' ), fort_about( 'fort_about_fellowship' ) ),
+	array( '3rd F', __( 'Faith', 'fort' ), fort_about( 'fort_about_faith' ) ),
 );
-$principles = array(
-	__( 'Free of charge', 'fort' ),
-	__( 'Open to all men', 'fort' ),
-	__( 'Outdoors, rain or shine, heat or cold', 'fort' ),
-	__( 'Led by the men who post, in rotation — no certification needed', 'fort' ),
-	__( 'Ends with a Circle of Trust', 'fort' ),
-);
+$principles = fort_about_principles();
 ?>
 <?php // Veterans can hide this; a slim bar takes its place to bring it back (assets/home.js). ?>
 <p class="fort-about-bar">

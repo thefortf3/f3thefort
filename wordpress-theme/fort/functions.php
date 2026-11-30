@@ -111,13 +111,20 @@ add_action(
 			'fort_about_f3'      => array( __( 'What is F3', 'fort' ), 'textarea' ),
 			'fort_about_fort'    => array( __( 'About The Fort', 'fort' ), 'textarea' ),
 			'fort_about_fng'     => array( __( 'New here? note', 'fort' ), 'textarea' ),
+			'fort_about_fitness'    => array( __( '1st F: Fitness', 'fort' ), 'textarea' ),
+			'fort_about_fellowship' => array( __( '2nd F: Fellowship', 'fort' ), 'textarea' ),
+			'fort_about_faith'      => array( __( '3rd F: Faith', 'fort' ), 'textarea' ),
+			'fort_about_principles' => array( __( 'Every F3 workout is…', 'fort' ), 'textarea', __( 'One per line.', 'fort' ) ),
 		);
 		foreach ( fort_about_defaults() as $key => $default ) {
-			$wp_customize->add_setting( $key, array( 'default' => '', 'sanitize_callback' => 'sanitize_textarea_field' ) );
+			// The box starts with the current wording so it can be tweaked, not retyped. It's only saved
+			// once changed; an emptied box falls back to the default (fort_about()).
+			$wp_customize->add_setting( $key, array( 'default' => $default, 'sanitize_callback' => 'sanitize_textarea_field' ) );
 			$wp_customize->add_control(
 				$key,
 				array(
 					'label'       => $about_labels[ $key ][0],
+					'description' => $about_labels[ $key ][2] ?? '',
 					'section'     => 'fort_about',
 					'type'        => $about_labels[ $key ][1],
 					'input_attrs' => array( 'placeholder' => $default ),
