@@ -388,12 +388,40 @@ function fortw_nl_nantan( $n ) {
 	if ( ! $n || '' === fortw_text_of( $n['text_html'] ) ) {
 		return '';
 	}
+	$heading = trim( (string) ( $n['heading'] ?? '' ) );
+	$image   = ! empty( $n['image'] ) && fortw_is_http_url( $n['image'] ) ? fortw_nl_fit_images( '<img src="' . fortw_h( $n['image'] ) . '" alt="">' ) : '';
 	return '
-  <div class="quote">
-    <div class="qmark">“</div>
-    <div class="qtext">' . $n['text_html'] . '</div>
+  <div class="quote">' . ( '' !== $heading ? '
+    <div class="sec-title">' . fortw_h( $heading ) . '</div>' : '' ) . $image . '
+    <div class="qtext">' . fortw_nl_fit_images( $n['text_html'] ) . '</div>
     <div class="qby">— ' . fortw_h( ( $n['author'] ? $n['author'] . ', ' : '' ) . "the Nan'tan" ) . '</div>
   </div>';
+}
+
+/**
+ * Makes the images in $html fit the email: each is at most $max px wide (the column inside the
+ * 600px email), never wider than it was, and shrinks with a phone screen. Outlook goes by the
+ * width attribute, everything else by the style; any height, width or other style is dropped.
+ * (The width stays in px with max-width:100%, not width:100%: the email's inliner copies a CSS
+ * width into the attribute, and Outlook shows a "100%" image at full size.)
+ */
+function fortw_nl_fit_images( $html, $max = 568 ) {
+	return (string) preg_replace_callback(
+		'/<img\b[^>]*>/i',
+		function ( $m ) use ( $max ) {
+			$tag = $m[0];
+			$w   = 0;
+			if ( preg_match( '/\swidth\s*=\s*["\']?\s*(\d+)/i', $tag, $x ) ) {
+				$w = (int) $x[1];
+			} elseif ( preg_match( '/\sstyle\s*=\s*"[^"]*?(?<![-\w])width\s*:\s*(\d+)px/i', $tag, $x ) ) {
+				$w = (int) $x[1];
+			}
+			$w   = $w > 0 ? min( $w, $max ) : $max;
+			$tag = preg_replace( '/\s(?:width|height|style)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $tag );
+			return preg_replace( '/^<img\b/i', '<img width="' . $w . '" style="width:' . $w . 'px;max-width:100%;height:auto;margin:10px 0;"', $tag );
+		},
+		(string) $html
+	);
 }
 
 /**

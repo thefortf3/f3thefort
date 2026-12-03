@@ -162,6 +162,28 @@ fortw_test(
 );
 
 fortw_test(
+	'Newsletter: the Nan\'tan note leads with its heading (no quote mark) and its images fit the email',
+	function () {
+		$n    = array( 'text_html' => '<p>Hi <img src="https://x.test/a.jpg" width="1200" height="900" style="float:left;width:1200px"> there</p>', 'author' => 'Band Camp', 'heading' => 'Desk of the Nan’tan', 'image' => 'https://x.test/top.jpg' );
+		$html = fortw_nl_nantan( $n );
+		assert_true( false !== strpos( $html, '<div class="sec-title">Desk of the Nan’tan</div>' ), 'heading shown' );
+		assert_true( false === strpos( $html, 'qmark' ), 'no quote mark' );
+		assert_true( false !== strpos( $html, '<img width="568" style="width:568px;max-width:100%;height:auto;margin:10px 0;" src="https://x.test/top.jpg" alt="">' ), 'the Image field is shown, full width' );
+		assert_true( false !== strpos( $html, '<img width="568" style="width:568px;max-width:100%;height:auto;margin:10px 0;" src="https://x.test/a.jpg">' ), 'a wide pasted image is capped, its height and float dropped' );
+		assert_true( false !== strpos( $html, '— Band Camp, the Nan\'tan' ), 'attribution kept' );
+
+		// A small image keeps its size; one with only a style width uses that; none gets the column.
+		assert_same( '<img width="200" style="width:200px;max-width:100%;height:auto;margin:10px 0;" src="s.png" />', fortw_nl_fit_images( '<img src="s.png" width=200 height=100 />' ) );
+		assert_same( '<img width="300" style="width:300px;max-width:100%;height:auto;margin:10px 0;" src="s.png">', fortw_nl_fit_images( '<img src="s.png" style="max-height:10px; width: 300px">' ) );
+		assert_same( '<img width="568" style="width:568px;max-width:100%;height:auto;margin:10px 0;" src="s.png" alt="x">', fortw_nl_fit_images( '<img src="s.png" alt="x">' ) );
+
+		// No heading: nothing in its place. No text: no section at all.
+		assert_true( false === strpos( fortw_nl_nantan( array( 'heading' => '' ) + $n ), 'sec-title' ), 'no empty heading' );
+		assert_same( '', fortw_nl_nantan( array( 'text_html' => '<p> </p>' ) + $n ) );
+	}
+);
+
+fortw_test(
 	'newsletter: Happening now sits between This week and Coming up, showing each one’s last day',
 	function () {
 		$entries = array(
