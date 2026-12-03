@@ -510,6 +510,16 @@ function fortw_campaign_title( $sunday ) {
 	return gmdate( 'F j, Y', strtotime( $sunday . ' 00:00:00 UTC' ) );
 }
 
+/**
+ * When the issue goes out: $sunday at $hhmm ("20:00", the old app's 8pm) in $tz, as a UTC time
+ * for Mailchimp's schedule call ("2026-10-26T00:00:00+00:00"). Daylight saving is the date's own.
+ */
+function fortw_send_time_utc( $sunday, $hhmm = '20:00', $tz = 'America/New_York' ) {
+	$dt = new DateTime( $sunday . ' ' . $hhmm . ':00', new DateTimeZone( $tz ) );
+	$dt->setTimezone( new DateTimeZone( 'UTC' ) );
+	return $dt->format( 'Y-m-d\TH:i:sP' );
+}
+
 /** The subject line, e.g. "F3 The Fort Weekly Newsletter - 10/25/2026". */
 function fortw_campaign_subject( $sunday ) {
 	return 'F3 The Fort Weekly Newsletter - ' . gmdate( 'm/d/Y', strtotime( $sunday . ' 00:00:00 UTC' ) );

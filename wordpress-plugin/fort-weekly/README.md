@@ -23,8 +23,9 @@ All of it is under **Fort Weekly**:
 | **Desk of the Nan'tan** | The note at the top of the newsletter (heading, from, text, optional image). |
 | **Shovel flags & VQs** | This week's shovel flags and VQs, for the newsletter's region table. |
 | **Region** | Every week (Three F's), SLT, helpful links and the FNG goal. |
-| **Newsletter** | This week's issue: preview at phone and email widths, download the email-ready HTML, **save it as a Mailchimp draft**. |
+| **Newsletter** | This week's issue: preview at phone and email widths, download the email-ready HTML, **publish it to Mailchimp** (scheduled for Sunday 8pm). |
 | **Import** | (administrators) Bring data in from the old app. See below. |
+| **Guide** | The editor's guide (`templates/editor-guide.php`): the weekly routine, every screen, publishing, troubleshooting. Keep it in step when a screen changes. |
 
 Some rules the screens follow:
 
@@ -42,8 +43,10 @@ only administrators can import or delete. Give each approver their own account.
 | Constant | Needed for | Without it |
 |---|---|---|
 | `FORT_SLACK_BOT_TOKEN`, `FORT_SLACK_CHANNEL` | "New event needs approval" in Slack | Logs what it would have sent |
-| `FORT_MAILCHIMP_API_KEY` (`…-us10`), `FORT_MAILCHIMP_LIST_ID` | Save as Mailchimp draft | Button disabled |
-| `FORT_MAILCHIMP_FROM_NAME`, `FORT_MAILCHIMP_FROM_EMAIL` | Draft's sender | "The Fort Weekly", newsletter@f3thefort.com |
+| `FORT_MAILCHIMP_API_KEY` (`…-us10`), `FORT_MAILCHIMP_LIST_ID` | Publish to Mailchimp | Button disabled |
+| `FORT_MAILCHIMP_FROM_NAME`, `FORT_MAILCHIMP_FROM_EMAIL` | The campaign's sender | "The Fort Weekly", newsletter@f3thefort.com |
+| `FORT_MAILCHIMP_SEND_TIME` | Sunday's send time in `FORT_WEEKLY_TZ`, on the quarter hour | `'20:00'` |
+| `FORT_MAILCHIMP_DRAFT_ONLY` (`true`) | Test copies of the site that have the real audience: the button saves drafts and nothing can schedule | Publishing schedules |
 | `FORT_GROQ_API_KEY` | "Write one for me" summaries | Button disabled |
 | `FORT_GROQ_MODEL` | Which Groq model writes them. Groq retires models now and then; if the button starts failing, the PHP error log names the problem, and a current model from console.groq.com goes here | `qwen/qwen3.8-27b` |
 | `FORT_SUBMITTER_EMAILS` (`true`) | Emailing submitters when they submit, and when their event (or their change) is approved | Logs what it would have sent |
@@ -51,12 +54,15 @@ only administrators can import or delete. Give each approver their own account.
 | `FORT_CLIENT_IP_HEADER` | Per-visitor submit limit behind a proxy/CDN (e.g. `'HTTP_CF_CONNECTING_IP'`) | Uses the connecting address |
 | `FORT_WEEKLY_TZ` | What "today" is | `America/New_York` |
 
-**Mailchimp is draft-only.** The plugin creates or updates the coming Sunday's campaign as a draft,
-named like the old app named them ("October 25, 2026"). It never sends, schedules or test-sends,
-and its request helper refuses every Mailchimp `/actions/` endpoint. A **paused** campaign (Mailchimp's
-"Pause & edit" on a scheduled one) is updated and stays paused, for a person to reschedule. One
-that's still **scheduled**, sending or sent is left alone: pause it in Mailchimp first. Review,
-schedule and send in Mailchimp.
+**Publishing to Mailchimp** creates the coming Sunday's campaign, named like the old app named them
+("October 25, 2026"), or updates the one with that name, and schedules it for Sunday at 8pm, as the
+old app did. One that's already scheduled is unscheduled, updated and scheduled again, so pressing it
+again before Sunday replaces the issue. One that's sending or sent is left alone, and nothing is
+touched in the last 15 minutes before the send time. The result links to the issue's web version
+(its archive link, which works once it's scheduled; anyone can open it) and to the campaign in
+Mailchimp (`https://<dc>.admin.mailchimp.com/campaigns/show?id=<web_id>`). If it is saved but can't be scheduled, the message says plainly that it won't
+go out. The request helper allows only the schedule and unschedule actions: nothing can send right
+away, test-send or replicate. With `FORT_MAILCHIMP_DRAFT_ONLY` it allows no actions at all.
 
 ## Times and "Add to calendar"
 
@@ -202,5 +208,5 @@ the same (`wordpress:7-php8.3-apache`, PHP 8.3.36).
 6. Export from the old app; import with a dry run first.
 7. Preview the Fort theme with Live Preview, then activate it.
 8. Point the old app's form at `https://f3thefort.com/submit/`, or retire it.
-9. Save the first Mailchimp draft and check it in Mailchimp.
+9. Publish the first issue to Mailchimp and check it with its Preview link before Sunday 8pm.
 10. Keep the old app running read-only as a fallback until you're happy, then retire it.

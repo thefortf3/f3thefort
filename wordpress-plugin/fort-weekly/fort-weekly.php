@@ -3,7 +3,7 @@
  * Plugin Name:       Fort Weekly
  * Plugin URI:        https://f3thefort.com
  * Description:       The Fort's events, approvals, region info and The Fort Weekly newsletter, inside WordPress. PAX submit events, editors approve them, and approved events appear on the site and in the next issue.
- * Version:           0.2.7
+ * Version:           0.3.0
  * Requires at least: 6.0
  * Requires PHP:      8.3
  * Author:            F3 The Fort
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FORT_WEEKLY_VERSION', '0.2.7' );
+define( 'FORT_WEEKLY_VERSION', '0.3.0' );
 define( 'FORT_WEEKLY_FILE', __FILE__ );
 define( 'FORT_WEEKLY_DIR', __DIR__ );
 
@@ -42,6 +42,7 @@ if ( is_admin() ) {
 	require_once __DIR__ . '/includes/admin-region.php';
 	require_once __DIR__ . '/includes/admin-import.php';
 	require_once __DIR__ . '/includes/admin-changes.php';
+	require_once __DIR__ . '/includes/admin-guide.php';
 }
 
 register_activation_hook( __FILE__, 'fortw_activate' );

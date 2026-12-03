@@ -2,7 +2,7 @@
 /**
  * Fort Weekly → Newsletter: this week's issue, built from the approved events and region info.
  * Preview it at phone and email widths, download the email-ready HTML, or save it to Mailchimp
- * as a draft (never sent from here).
+ * and scheduled for Sunday evening (never sent right away from here; see mailchimp.php).
  *
  * @package FortWeekly
  */
@@ -90,6 +90,11 @@ add_action(
 	25
 );
 
+/** The editor's guide's address (Fort Weekly → Guide, includes/admin-guide.php), optionally at one of its sections ('publishing', 'troubleshooting'…). */
+function fortw_guide_url( $section = '' ) {
+	return admin_url( 'edit.php?post_type=' . FORTW_POST_TYPE . '&page=fortw-guide' ) . ( $section ? '#' . rawurlencode( $section ) : '' );
+}
+
 function fortw_nl_action_url( $action ) {
 	return wp_nonce_url( admin_url( 'admin-post.php?action=' . $action ), $action );
 }
@@ -103,6 +108,12 @@ function fortw_render_newsletter_page() {
 	$sunday = fortw_next_sunday( $today );
 	$log    = array_slice( (array) get_option( 'fortw_issue_log', array() ), 0, 8 );
 	$result = get_transient( 'fortw_mc_result_' . get_current_user_id() );
+	$publish = ! fortw_mc_draft_only();
+	$button  = $publish ? __( 'Publish to Mailchimp', 'fort-weekly' ) : __( 'Save as Mailchimp draft', 'fort-weekly' );
+	$send_at = new DateTime( fortw_send_time_utc( $sunday, fortw_mailchimp_configured() ? fortw_mc_send_hhmm() : '20:00', FORT_WEEKLY_TZ ) );
+	$send_at->setTimezone( new DateTimeZone( FORT_WEEKLY_TZ ) );
+	/* translators: 1: weekday and date, 2: time, e.g. "Sunday, October 25" and "8:00pm" */
+	$when = sprintf( __( '%1$s at %2$s', 'fort-weekly' ), $send_at->format( 'l, F j' ), $send_at->format( 'g:ia' ) );
 	if ( $result ) {
 		delete_transient( 'fortw_mc_result_' . get_current_user_id() );
 	}
@@ -110,7 +121,18 @@ function fortw_render_newsletter_page() {
 	<div class="wrap fortw-newsletter">
 		<h1><?php esc_html_e( 'The Fort Weekly', 'fort-weekly' ); ?></h1>
 		<?php if ( $result ) : ?>
-			<div class="notice <?php echo empty( $result['error'] ) ? 'notice-success' : 'notice-error'; ?>"><p><?php echo esc_html( $result['message'] ); ?></p></div>
+			<div class="notice <?php echo empty( $result['error'] ) ? 'notice-success' : 'notice-error'; ?>">
+				<p>
+					<?php echo esc_html( $result['message'] ); ?>
+					<?php if ( ! empty( $result['preview'] ) ) : ?>
+						<a href="<?php echo esc_url( $result['preview'] ); ?>" target="_blank" rel="noopener"><strong><?php esc_html_e( 'Preview ↗', 'fort-weekly' ); ?></strong></a>
+						<span aria-hidden="true">·</span>
+					<?php endif; ?>
+					<?php if ( ! empty( $result['url'] ) ) : ?>
+						<a href="<?php echo esc_url( $result['url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open in Mailchimp ↗', 'fort-weekly' ); ?></a>
+					<?php endif; ?>
+				</p>
+			</div>
 		<?php endif; ?>
 		<p>
 			<?php
@@ -136,34 +158,62 @@ function fortw_render_newsletter_page() {
 			<a class="button" href="<?php echo esc_url( fortw_nl_action_url( 'fortw_nl_download' ) ); ?>"><?php esc_html_e( 'Download email HTML', 'fort-weekly' ); ?></a>
 			<?php if ( fortw_mailchimp_configured() ) : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="fortw-inline"
-					onsubmit="return confirm('<?php echo esc_js( sprintf( /* translators: %s: campaign name */ __( 'Save this issue to Mailchimp as the draft “%s”? Nothing is sent: you schedule and send it in Mailchimp.', 'fort-weekly' ), fortw_campaign_title( $sunday ) ) ); ?>');">
+					onsubmit="return confirm('<?php echo esc_js( $publish
+						/* translators: 1: campaign name, 2: when it goes out */
+						? sprintf( __( 'Publish “%1$s” to Mailchimp? It will be scheduled to go to the whole list on %2$s. You can publish again before then to replace it.', 'fort-weekly' ), fortw_campaign_title( $sunday ), $when )
+						/* translators: %s: campaign name */
+						: sprintf( __( 'Save this issue to Mailchimp as the draft “%s”? Nothing is sent or scheduled.', 'fort-weekly' ), fortw_campaign_title( $sunday ) ) ); ?>');">
 					<input type="hidden" name="action" value="fortw_nl_mailchimp">
 					<?php wp_nonce_field( 'fortw_nl_mailchimp' ); ?>
-					<button class="button button-primary"><?php esc_html_e( 'Save as Mailchimp draft', 'fort-weekly' ); ?></button>
+					<button class="button button-primary"><?php echo esc_html( $button ); ?></button>
 				</form>
 			<?php else : ?>
-				<button class="button button-primary" disabled><?php esc_html_e( 'Save as Mailchimp draft', 'fort-weekly' ); ?></button>
+				<button class="button button-primary" disabled><?php echo esc_html( $button ); ?></button>
 				<span class="description"><?php esc_html_e( 'Needs FORT_MAILCHIMP_API_KEY and FORT_MAILCHIMP_LIST_ID in wp-config.php.', 'fort-weekly' ); ?></span>
 			<?php endif; ?>
 		</div>
 		<p class="description">
 			<?php
-			/* translators: %s: campaign name, e.g. October 25, 2026 */
-			echo esc_html( sprintf( __( 'Mailchimp: creates or updates the draft named “%s”. Nothing is ever sent or scheduled from WordPress.', 'fort-weekly' ), fortw_campaign_title( $sunday ) ) );
+			echo esc_html(
+				$publish
+					/* translators: 1: campaign name, e.g. October 25, 2026, 2: when it goes out */
+					? sprintf( __( 'Mailchimp: creates or updates the campaign “%1$s” and schedules it for %2$s. Publishing again before then replaces it.', 'fort-weekly' ), fortw_campaign_title( $sunday ), $when )
+					/* translators: %s: campaign name, e.g. October 25, 2026 */
+					: sprintf( __( 'Mailchimp: creates or updates the draft named “%s”. This copy of the site never schedules or sends.', 'fort-weekly' ), fortw_campaign_title( $sunday ) )
+			);
 			?>
+			<a href="<?php echo esc_url( fortw_guide_url( 'publishing' ) ); ?>"><?php esc_html_e( 'How publishing works', 'fort-weekly' ); ?></a>
 		</p>
 
 		<iframe class="fortw-nl-preview" title="<?php esc_attr_e( 'Newsletter preview', 'fort-weekly' ); ?>" src="<?php echo esc_url( fortw_nl_action_url( 'fortw_nl_preview' ) ); ?>" width="390" height="1400"></iframe>
 
 		<?php if ( $log ) : ?>
-			<h2><?php esc_html_e( 'Recent Mailchimp drafts', 'fort-weekly' ); ?></h2>
+			<h2><?php esc_html_e( 'Recently published', 'fort-weekly' ); ?></h2>
 			<table class="widefat striped" style="max-width:760px">
 				<thead><tr><th><?php esc_html_e( 'When', 'fort-weekly' ); ?></th><th><?php esc_html_e( 'Campaign', 'fort-weekly' ); ?></th><th><?php esc_html_e( 'By', 'fort-weekly' ); ?></th><th><?php esc_html_e( 'Events', 'fort-weekly' ); ?></th></tr></thead>
 				<tbody>
 					<?php foreach ( $log as $row ) : ?>
 						<tr>
 							<td><?php echo esc_html( get_date_from_gmt( $row['at'], 'M j, g:ia' ) ); ?></td>
-							<td><?php echo esc_html( $row['title'] . ' (' . $row['action'] . ')' ); ?></td>
+							<td>
+								<?php if ( ! empty( $row['url'] ) ) : ?>
+									<a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $row['title'] ); ?></a>
+								<?php else : ?>
+									<?php echo esc_html( $row['title'] ); ?>
+								<?php endif; ?>
+								<?php if ( ! empty( $row['preview'] ) ) : ?>
+									· <a href="<?php echo esc_url( $row['preview'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview', 'fort-weekly' ); ?></a>
+								<?php endif; ?>
+								<?php
+								if ( ! empty( $row['send_at'] ) ) {
+									/* translators: 1: created/updated, 2: when it goes out */
+									$label = sprintf( __( '%1$s, scheduled for %2$s', 'fort-weekly' ), $row['action'], get_date_from_gmt( gmdate( 'Y-m-d H:i:s', strtotime( $row['send_at'] ) ), 'D M j, g:ia' ) );
+								} else {
+									$label = $row['action'];
+								}
+								echo esc_html( ' (' . $label . ')' );
+								?>
+							</td>
 							<td><?php echo esc_html( $row['user'] ); ?></td>
 							<td><?php echo (int) count( $row['entries'] ); ?></td>
 						</tr>
@@ -220,7 +270,7 @@ add_action(
 	function () {
 		fortw_nl_check( 'fortw_nl_mailchimp' );
 		$today  = fortw_today();
-		$result = fortw_mc_save_draft( fortw_prepare_for_email( fortw_newsletter_html( $today ) ), $today );
+		$result = fortw_mc_publish( fortw_prepare_for_email( fortw_newsletter_html( $today ) ), $today, ! fortw_mc_draft_only() );
 		if ( is_wp_error( $result ) ) {
 			$note = array( 'error' => true, 'message' => $result->get_error_message() );
 		} else {
@@ -239,16 +289,22 @@ add_action(
 			$log = (array) get_option( 'fortw_issue_log', array() );
 			array_unshift(
 				$log,
-				array( 'at' => current_time( 'mysql', true ), 'user' => wp_get_current_user()->display_name, 'title' => $result['title'], 'campaign_id' => $result['id'], 'action' => $result['action'], 'entries' => $ids )
+				array( 'at' => current_time( 'mysql', true ), 'user' => wp_get_current_user()->display_name, 'title' => $result['title'], 'campaign_id' => $result['id'], 'url' => $result['url'], 'preview' => $result['preview'], 'action' => $result['action'], 'send_at' => $result['send_at'], 'entries' => $ids )
 			);
 			update_option( 'fortw_issue_log', array_slice( $log, 0, 52 ), false );
-			$note = array(
+			if ( $result['scheduled'] ) {
+				$at = new DateTime( $result['send_at'] );
+				$at->setTimezone( new DateTimeZone( FORT_WEEKLY_TZ ) );
+				/* translators: 1: campaign name, 2: weekday, date and time it goes out */
+				$message = sprintf( __( 'Published: “%1$s” is scheduled to go out %2$s. Publish again before then to replace it.', 'fort-weekly' ), $result['title'], $at->format( 'l, F j \a\t g:ia' ) );
+			} elseif ( $result['paused'] ) {
+				/* translators: %s: campaign name */
+				$message = sprintf( __( 'Paused Mailchimp campaign updated: “%s”. It is still paused.', 'fort-weekly' ), $result['title'] );
+			} else {
 				/* translators: 1: created/updated, 2: campaign name */
-				'message' => ! empty( $result['paused'] )
-					/* translators: %s: campaign name */
-					? sprintf( __( 'Paused Mailchimp campaign updated: “%s”. It is still paused: review it and reschedule it in Mailchimp.', 'fort-weekly' ), $result['title'] )
-					: sprintf( __( 'Mailchimp draft %1$s: “%2$s”. Review, schedule and send it in Mailchimp.', 'fort-weekly' ), 'created' === $result['action'] ? __( 'created', 'fort-weekly' ) : __( 'updated', 'fort-weekly' ), $result['title'] ),
-			);
+				$message = sprintf( __( 'Mailchimp draft %1$s: “%2$s”.', 'fort-weekly' ), 'created' === $result['action'] ? __( 'created', 'fort-weekly' ) : __( 'updated', 'fort-weekly' ), $result['title'] );
+			}
+			$note = array( 'message' => $message, 'url' => $result['url'], 'preview' => $result['preview'] );
 		}
 		set_transient( 'fortw_mc_result_' . get_current_user_id(), $note, 120 );
 		wp_safe_redirect( admin_url( 'edit.php?post_type=' . FORTW_POST_TYPE . '&page=fortw-newsletter' ) );

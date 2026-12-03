@@ -59,7 +59,7 @@ services:
     env_file:
       - path: .local/stats-wp.env
         required: false
-      # Local-only secrets (git-ignored): FORT_GROQ_API_KEY ("Write one for me"), FORT_MAILCHIMP_* (drafts).
+      # Local-only secrets (git-ignored): FORT_GROQ_API_KEY ("Write one for me"), FORT_MAILCHIMP_* (drafts only: FORT_MAILCHIMP_DRAFT_ONLY below).
       - path: .local/wp-secrets.env
         required: false
     environment:
@@ -98,6 +98,8 @@ services:
         define( 'FORT_MAILCHIMP_LIST_ID', getenv( 'FORT_MAILCHIMP_LIST_ID' ) ?: '' );
         define( 'FORT_MAILCHIMP_FROM_NAME', getenv( 'FORT_MAILCHIMP_FROM_NAME' ) ?: 'The Fort Weekly' );
         define( 'FORT_MAILCHIMP_FROM_EMAIL', getenv( 'FORT_MAILCHIMP_FROM_EMAIL' ) ?: 'newsletter@f3thefort.com' );
+        // This copy has the real Mailchimp audience: only ever save drafts here, never schedule.
+        define( 'FORT_MAILCHIMP_DRAFT_ONLY', true );
         define( 'FORT_STATS_ANON_KEY', getenv( 'FORT_STATS_ANON_KEY' ) ?: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImxvY2FsIn0.Ig_vcDhxzvoAaC7lpgcdFlrjFIgEkmw5WSZaV9X-NfM' );
     volumes:
       - wp:/var/www/html

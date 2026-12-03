@@ -115,3 +115,16 @@
 .fortw-diff__new { color: #00450c; background: #edfaef; }
 .fortw-thumb--big { width: 120px; max-height: 160px; }
 .fortw-editlink input { margin: 4px 0; font-size: 12px; }
+
+/* Fort Weekly → Guide: a readable column with a contents bar. */
+.fortw-guide { max-width: 880px; }
+.fortw-guide h2 { margin-top: 2.2em; padding-top: 0.4em; font-size: 1.45em; scroll-margin-top: 48px; }
+.fortw-guide p, .fortw-guide li { font-size: 14px; line-height: 1.6; max-width: 760px; }
+.fortw-guide li { margin-bottom: 0.4em; }
+.fortw-guide ol, .fortw-guide ul { margin-left: 1.6em; }
+.fortw-guide ul { list-style: disc; }
+.fortw-guide ul ul { list-style: circle; margin-top: 0.4em; }
+.fortw-guide table.widefat { margin: 12px 0 16px; }
+.fortw-guide table.widefat td, .fortw-guide table.widefat th { font-size: 13px; line-height: 1.5; vertical-align: top; }
+.fortw-guide__toc { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 8px; padding: 10px 14px; background: #fff; border: 1px solid #dcdcde; }
+.fortw-guide__toc a { text-decoration: none; }

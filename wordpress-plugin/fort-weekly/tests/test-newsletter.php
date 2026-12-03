@@ -153,6 +153,11 @@ fortw_test(
 		assert_same( '2026-11-01', fortw_next_sunday( '2026-10-26' ) );
 		assert_same( 'October 25, 2026', fortw_campaign_title( '2026-10-25' ) );
 		assert_same( 'F3 The Fort Weekly Newsletter - 10/25/2026', fortw_campaign_subject( '2026-10-25' ) );
+		// 8pm Eastern: 0000 UTC on Monday in daylight time (EDT), 0100 UTC in standard time (EST).
+		assert_same( '2026-10-26T00:00:00+00:00', fortw_send_time_utc( '2026-10-25' ) );
+		assert_same( '2026-11-09T01:00:00+00:00', fortw_send_time_utc( '2026-11-08' ) );
+		assert_same( '2026-11-01T22:30:00+00:00', fortw_send_time_utc( '2026-11-01', '17:30' ) ); // The day DST ends.
+		assert_same( '2026-03-09T00:00:00+00:00', fortw_send_time_utc( '2026-03-08' ) ); // The day DST starts.
 	}
 );
 
