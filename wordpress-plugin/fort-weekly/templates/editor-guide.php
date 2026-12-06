@@ -27,7 +27,7 @@ $fortw_screen = function ( $page, $label ) {
 <h2 id="getting-in">Getting in</h2>
 <p>You run The Fort Weekly from the f3thefort.com WordPress dashboard. PAX submit events on the site, you approve them, and the approved events fill the website and each Sunday's newsletter.</p>
 <ul>
-	<li><strong>Log in</strong> at <strong>f3thefort.com/wp-admin</strong> with your own account. Ask a site admin to make you one with the <strong>Fort editor</strong> role. Don't share logins: each approver gets their own.</li>
+	<li><strong>Log in</strong> at <strong>f3thefort.com/wp-admin</strong> with your own account. Ask a site admin to make you one with the <strong>Fort editor</strong> (or <strong>Editor</strong>) role. Don't share logins: each approver gets their own.</li>
 	<li><strong>You land on the approval queue.</strong> Everything you need is under <strong>Fort Weekly</strong> in the left-hand menu, including this guide.</li>
 	<li><strong>What a Fort editor can't do:</strong> change plugins, themes, settings or users, or delete anything for good. You archive instead, and archived events can be restored.</li>
 </ul>
@@ -186,5 +186,5 @@ $fortw_screen = function ( $page, $label ) {
 	<li><strong>Appearance → Customize → Who we are:</strong> the homepage introduction, the three F's and "Every F3 workout is…". Leave a box empty to go back to the default wording.</li>
 	<li><strong>Appearance → Customize → About page:</strong> the "In the community" tiles on the page at /about/, one per line as <code>figure | label | what</code>, e.g. <code>~200 | Turkeys | donated during Thanksgiving</code>. Anything written in the About page's own editor shows below the tiles.</li>
 	<li><strong>Settings → Fort Stats → Refresh now:</strong> reloads the schedule, AOs and FNG numbers straight away.</li>
-	<li><strong>Accounts:</strong> Users → Add New, with the <strong>Fort editor</strong> role for newsletter editors.</li>
+	<li><strong>Accounts:</strong> Users → Add New, with the <strong>Fort editor</strong> role for newsletter editors. Anyone with the <strong>Editor</strong> role can run Fort Weekly too.</li>
 </ul>

@@ -35,8 +35,8 @@ Some rules the screens follow:
 
 **Roles:** the plugin adds a **Fort editor** role. It can run events, tags, region info and the
 newsletter, and it lands on the approval queue when it logs in. It can't touch plugins, themes,
-settings or users, and it archives rather than deletes. Administrators get the same abilities, and
-only administrators can import or delete. Give each approver their own account.
+settings or users, and it archives rather than deletes. WordPress's **Editor** role gets the same
+Fort Weekly abilities; administrators get them too, and only administrators can import or delete. Give each approver their own account.
 
 ## Settings (`wp-config.php` only, never stored in the database)
 

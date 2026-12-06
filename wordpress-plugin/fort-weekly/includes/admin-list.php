@@ -313,7 +313,7 @@ add_action(
 				if ( ! $lines ) {
 					$lines[] = '<span class="fortw-dim">' . esc_html__( 'No contact details', 'fort-weekly' ) . '</span>';
 				}
-				$lines[] = '<span class="fortw-dim">' . esc_html( get_the_date( 'M j, g:ia', $post_id ) ) . '</span>';
+				$lines[] = '<span class="fortw-dim">' . esc_html( fortw_local_time( get_post_field( 'post_date_gmt', $post_id ), 'M j, g:ia' ) ) . '</span>';
 				echo implode( '<br>', $lines ); // phpcs:ignore WordPress.Security.EscapeOutput -- each line escaped above
 				break;
 			case 'fort_flyer':

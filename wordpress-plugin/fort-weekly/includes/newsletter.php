@@ -95,6 +95,21 @@ function fortw_guide_url( $section = '' ) {
 	return admin_url( 'edit.php?post_type=' . FORTW_POST_TYPE . '&page=fortw-guide' ) . ( $section ? '#' . rawurlencode( $section ) : '' );
 }
 
+/**
+ * A stored UTC time ("2026-12-07 01:00:00" or "2026-12-07T01:00:00+00:00") in FORT_WEEKLY_TZ, for
+ * editors' screens. Not WordPress's own date functions: they follow Settings → General → Timezone,
+ * which may be UTC (an 8pm Sunday send showed as "1am").
+ */
+function fortw_local_time( $utc, $format ) {
+	try {
+		$dt = new DateTime( (string) $utc, new DateTimeZone( 'UTC' ) );
+	} catch ( Exception $e ) {
+		return '';
+	}
+	$dt->setTimezone( new DateTimeZone( FORT_WEEKLY_TZ ) );
+	return $dt->format( $format );
+}
+
 function fortw_nl_action_url( $action ) {
 	return wp_nonce_url( admin_url( 'admin-post.php?action=' . $action ), $action );
 }
@@ -194,7 +209,7 @@ function fortw_render_newsletter_page() {
 				<tbody>
 					<?php foreach ( $log as $row ) : ?>
 						<tr>
-							<td><?php echo esc_html( get_date_from_gmt( $row['at'], 'M j, g:ia' ) ); ?></td>
+							<td><?php echo esc_html( fortw_local_time( $row['at'], 'M j, g:ia' ) ); ?></td>
 							<td>
 								<?php if ( ! empty( $row['url'] ) ) : ?>
 									<a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $row['title'] ); ?></a>
@@ -207,7 +222,7 @@ function fortw_render_newsletter_page() {
 								<?php
 								if ( ! empty( $row['send_at'] ) ) {
 									/* translators: 1: created/updated, 2: when it goes out */
-									$label = sprintf( __( '%1$s, scheduled for %2$s', 'fort-weekly' ), $row['action'], get_date_from_gmt( gmdate( 'Y-m-d H:i:s', strtotime( $row['send_at'] ) ), 'D M j, g:ia' ) );
+									$label = sprintf( __( '%1$s, scheduled for %2$s', 'fort-weekly' ), $row['action'], fortw_local_time( $row['send_at'], 'D M j, g:ia' ) );
 								} else {
 									$label = $row['action'];
 								}

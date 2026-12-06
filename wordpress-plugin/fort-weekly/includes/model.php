@@ -71,6 +71,14 @@ function fortw_install_roles() {
 	$editor_caps = array_filter( fortw_caps(), function ( $cap ) { return 0 !== strpos( $cap, 'delete_' ); } );
 	remove_role( 'fort_editor' );
 	add_role( 'fort_editor', __( 'Fort editor', 'fort-weekly' ), array_fill_keys( array_merge( array( 'read', 'upload_files' ), $editor_caps ), true ) );
+	// WordPress's own Editors (who already run the blog) get the same: the Fort Weekly menu, the
+	// approval queue and the newsletter.
+	$wp_editor = get_role( 'editor' );
+	if ( $wp_editor ) {
+		foreach ( $editor_caps as $cap ) {
+			$wp_editor->add_cap( $cap );
+		}
+	}
 	$admin = get_role( 'administrator' );
 	if ( $admin ) {
 		foreach ( fortw_caps() as $cap ) {

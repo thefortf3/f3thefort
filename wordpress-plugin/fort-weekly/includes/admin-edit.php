@@ -108,7 +108,7 @@ function fortw_box_approval( $post ) {
 	$e = fortw_entry( $post );
 	switch ( $post->post_status ) {
 		case 'publish':
-			$at = $e['approved_at'] ? get_date_from_gmt( $e['approved_at'], 'M j, Y g:ia' ) : '';
+			$at = $e['approved_at'] ? fortw_local_time( $e['approved_at'], 'M j, Y g:ia' ) : '';
 			/* translators: %s: date and time */
 			echo '<p><span class="fortw-status fortw-status--ok">' . esc_html__( 'Approved', 'fort-weekly' ) . '</span> ' . ( $at ? esc_html( sprintf( __( 'on %s', 'fort-weekly' ), $at ) ) : '' ) . '</p>';
 			echo '<p>' . esc_html__( 'On the site now, and in each newsletter until its dates have passed.', 'fort-weekly' ) . '</p>';
