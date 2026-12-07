@@ -572,3 +572,93 @@ function fstats_backblast_detail_payload( FStats_Source $db, $event_id, $now = n
 	$item['pax']              = $r['pax'] ?? array();
 	return array( 'generated_at' => $now ?: fstats_now_iso(), 'item' => $item );
 }
+
+// ── Yeti Challenge (winter: Dec 21 – Mar 20) ──────────────────────────────────
+
+/**
+ * The awards, highest first; a PAX shows the best one they've met (Beast Mode PAX have met Winter
+ * Warrior too). Last winter's rules, as the stats repo's web/payload.py YETI_AWARDS.
+ */
+const FSTATS_YETI_AWARDS = array(
+	array( 'id' => 'beast', 'label' => 'Beast Mode', 'emoji' => '🔥', 'beatdowns' => 50, 'qs' => 6, 'unique_aos' => 10 ),
+	array( 'id' => 'winter', 'label' => 'Winter Warrior', 'emoji' => '❄️', 'beatdowns' => 25, 'qs' => 3, 'unique_aos' => 0 ),
+);
+
+/**
+ * The season to show on $today: array( start, end ). Winter runs Dec 21 to Mar 20. From Dec 1 it's
+ * the coming (or current) winter; from Mar 21 to Nov 30, last winter's final standings stay up.
+ * FORT_STATS_YETI_START / FORT_STATS_YETI_END in wp-config.php override both dates.
+ */
+function fstats_yeti_season( $today ) {
+	$y = (int) substr( $today, 0, 4 );
+	$s = substr( $today, 5 ) >= '12-01' ? $y : $y - 1;
+	return array(
+		defined( 'FORT_STATS_YETI_START' ) ? (string) FORT_STATS_YETI_START : $s . '-12-21',
+		defined( 'FORT_STATS_YETI_END' ) ? (string) FORT_STATS_YETI_END : ( $s + 1 ) . '-03-20',
+	);
+}
+
+/** Ids of every award a PAX's totals meet, highest first. */
+function fstats_yeti_awards_met( array $row ) {
+	$met = array();
+	foreach ( FSTATS_YETI_AWARDS as $a ) {
+		if ( (int) $row['beatdowns'] >= $a['beatdowns'] && (int) $row['qs'] >= $a['qs'] && (int) $row['unique_aos'] >= $a['unique_aos'] ) {
+			$met[] = $a['id'];
+		}
+	}
+	return $met;
+}
+
+/**
+ * The Yeti Challenge board: every PAX who posted in the window, best award first, then beatdowns,
+ * Qs, AOs and name (last year's order). Before the start there's no board and no query. Status:
+ * upcoming, live (days_left counts today) or final. As the stats repo's yeti_payload().
+ */
+function fstats_yeti_payload( FStats_Source $db, $start, $end, $today = null, $now = null ) {
+	$today = $today ?: fstats_region_today();
+	$rows  = $today >= $start ? $db->challenge_standings( $start, $end ) : array();
+	$rank  = array();
+	foreach ( FSTATS_YETI_AWARDS as $i => $a ) {
+		$rank[ $a['id'] ] = count( FSTATS_YETI_AWARDS ) - $i;
+	}
+	$board = array();
+	foreach ( $rows as $r ) {
+		$met     = fstats_yeti_awards_met( $r );
+		$board[] = array(
+			'pax_id'     => (int) $r['pax_id'],
+			'name'       => (string) $r['handle'],
+			'beatdowns'  => (int) $r['beatdowns'],
+			'qs'         => (int) $r['qs'],
+			'unique_aos' => (int) $r['unique_aos'],
+			'award'      => $met ? $met[0] : null,
+			'awards'     => $met,
+		);
+	}
+	usort(
+		$board,
+		fn( $a, $b ) => array( -( $rank[ $a['award'] ] ?? 0 ), -$a['beatdowns'], -$a['qs'], -$a['unique_aos'], mb_strtolower( $a['name'] ), $a['pax_id'] )
+			<=> array( -( $rank[ $b['award'] ] ?? 0 ), -$b['beatdowns'], -$b['qs'], -$b['unique_aos'], mb_strtolower( $b['name'] ), $b['pax_id'] )
+	);
+	foreach ( $board as $i => &$p ) {
+		$p['rank'] = $i + 1;
+	}
+	unset( $p );
+
+	$status = $today < $start ? 'upcoming' : ( $today > $end ? 'final' : 'live' );
+	$days   = fn( $from, $to ) => (int) round( ( strtotime( $to . ' 00:00:00 UTC' ) - strtotime( $from . ' 00:00:00 UTC' ) ) / 86400 );
+	$totals = array( 'pax' => count( $board ) );
+	foreach ( FSTATS_YETI_AWARDS as $a ) {
+		$totals[ $a['id'] ] = count( array_filter( $board, fn( $p ) => in_array( $a['id'], $p['awards'], true ) ) );
+	}
+	return array(
+		'generated_at'     => $now ?: fstats_now_iso(),
+		'start_date'       => $start,
+		'end_date'         => $end,
+		'status'           => $status,
+		'days_left'        => 'live' === $status ? $days( $today, $end ) + 1 : 0,
+		'days_until_start' => 'upcoming' === $status ? $days( $today, $start ) : 0,
+		'awards'           => FSTATS_YETI_AWARDS,
+		'totals'           => $totals,
+		'board'            => $board,
+	);
+}

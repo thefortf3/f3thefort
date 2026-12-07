@@ -405,6 +405,29 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
 $$;
 
 
+-- ── Yeti Challenge ──────────────────────────────────────────────────
+
+-- AttendanceDB.challenge_standings: per PAX in a window, days posted, days Q'd and distinct AOs.
+-- Days, not workouts: two posts on one day count once. A PAX with no F3 Nation handle gets their
+-- Slack name (only the name is returned), else 'PAX#<id>'.
+CREATE OR REPLACE FUNCTION stats_api_challenge_standings(p_start date, p_end date) RETURNS json
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT COALESCE(json_agg(t ORDER BY t.pax_id), '[]'::json) FROM (
+    SELECT
+      af.pax_id,
+      COALESCE((ARRAY_AGG(af.handle ORDER BY af.start_date DESC) FILTER (WHERE af.handle IS NOT NULL))[1],
+               MAX(us.slack_name), 'PAX#' || af.pax_id)                AS handle,
+      COUNT(DISTINCT af.start_date)                                  AS beatdowns,
+      COUNT(DISTINCT af.start_date) FILTER (WHERE af.q_ind = 1)      AS qs,
+      COUNT(DISTINCT af.ao_name)                                     AS unique_aos
+    FROM attendance_fact af
+    LEFT JOIN user_slack us ON us.user_id = af.pax_id
+    WHERE af.start_date BETWEEN p_start AND p_end
+    GROUP BY af.pax_id
+  ) t;
+$$;
+
+
 -- ── Who may call them: the anon key (and service_role), nobody else ─
 
 DO $$

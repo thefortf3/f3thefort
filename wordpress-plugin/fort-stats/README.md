@@ -26,6 +26,7 @@ It replaces stats.f3thefort.com (the Flask app in the stats repo), so no separat
 | `/stats/trends/` | trends |
 | `/stats/streaks/` | streaks (`?type=`) |
 | `/stats/fngs/` | FNGs (`?when=all`) |
+| `/stats/yeti/` | the Yeti Challenge, the winter board (below) |
 
 A theme without `fort-stats.php` gets a plain leaderboard (`templates/dashboard.php`). `includes/pure/views.php` has the helpers the theme uses: ranks, search, one PAX, one AO, streak lists, month series.
 
@@ -61,6 +62,8 @@ Only what's opened on request is fetched live, and cached: archive pages and sea
    define( 'FORT_GS_API_ENDPOINT', '<GloomSchedule API URL>' );       // as GS_API_ENDPOINT in the stats .env
    define( 'FORT_GS_API_KEY', '<GloomSchedule API key>' );            // as GS_API_KEY
    // Optional: define( 'FORT_STATS_CACHE_TTL', 3600 );                // seconds
+   // Optional: define( 'FORT_STATS_YETI_START', '2026-12-21' );       // the Yeti Challenge's dates,
+   //           define( 'FORT_STATS_YETI_END', '2027-03-20' );         // if not Dec 21 – Mar 20
    ```
 3. **Install the plugin:** upload `dist/fort-stats.zip` (`scripts/build-plugin-zip.sh`) under Plugins → Add New → Upload, then activate it.
 4. **A real cron job for WordPress's scheduled jobs.** WordPress normally starts them from visitors' page loads, which is unreliable on quiet sites and behind proxies.
@@ -106,15 +109,31 @@ These routes are public and read-only.
 
 One deliberate difference since then: the monthly trend's FNG numbers (`/core` → `monthly_trend[].fngs`). The Flask app counts each workout's FNGs once per man who posted; Fort Stats counts them once per workout, so this field differs from stats.f3thefort.com.
 
+## The Yeti Challenge
+
+The winter challenge, ported from the stats repo's `/yeti/` page (`yeti_payload()`), at **/stats/yeti/** with a Yeti tab from December to April. Every PAX who posts between the first day of winter (Dec 21) and the first day of spring (Mar 20) is on the board. Days count, not workouts: two posts on one day count once.
+
+- **Beast Mode:** 50+ beatdowns, 10+ different AOs, 6+ Qs.
+- **Winter Warrior:** 25+ beatdowns and 3+ Qs.
+
+The board is sorted by best award, then beatdowns, Qs, AOs and name. It refreshes hourly in the background (`stats_api_challenge_standings`, new in `stats-api.sql`). The season shown follows the calendar:
+- from Dec 1 the coming winter ("starts in N days", no board yet);
+- Dec 21 – Mar 20 the live board;
+- until the next Dec 1, that winter's final standings.
+
+On last winter's data it gives the same board as the Flask page: 190 PAX, the same 2 Beast Mode and 36 Winter Warriors, in the same order.
+
+The Slack congratulations when someone earns an award (the stats repo's `reports/yeti.py`) aren't part of this plugin: they go with the other Slack jobs, below.
+
 ## Not part of this plugin
 
-The monthly Slack reports and the backblast reminders still run from the stats repo on the VPS (host cron). Before the VPS can be retired, they need a new home: a scheduled GitHub Action, the sync's Apps Script, or a PHP port.
+The monthly Slack reports, the backblast reminders and the Yeti award announcements still run from the stats repo on the VPS (host cron). Before the VPS can be retired, they need a new home: a scheduled GitHub Action, the sync's Apps Script, or a PHP port.
 
 ## Switching over (each step with the site owner's go-ahead)
 
-1. Run `stats-api.sql` in Supabase. Then check parity against the live site:
+1. Run `stats-api.sql` in Supabase (again after each update that changes it: 0.2.0 adds the Yeti Challenge's function). Then check parity against the live site:
    `node scripts/local/stats-parity.mjs https://stats.f3thefort.com/api https://f3thefort.com/wp-json/fort-stats/v1`
    (after step 2).
 2. Add the constants on HostGator, upload and activate Fort Stats, and check /stats/ and the theme's pages.
-3. Redirect stats.f3thefort.com to https://f3thefort.com/stats/ (and `/fng-challenge` to `/stats/fngs/`; the plugin dropped the FNG challenge board, and its old /stats/fng-challenge/ address redirects there too).
+3. Redirect stats.f3thefort.com to https://f3thefort.com/stats/ (and `/fng-challenge` to `/stats/fngs/`; the plugin dropped the FNG challenge board, and its old /stats/fng-challenge/ address redirects there too; `/yeti` goes to `/stats/yeti/`).
 4. Move the Slack jobs (see above), then retire the VPS.

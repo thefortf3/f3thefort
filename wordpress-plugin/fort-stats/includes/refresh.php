@@ -38,6 +38,8 @@ function fstats_jobs() {
 		'core'          => array( fstats_ttl(), fn() => fstats_build( fn( $db ) => fstats_core_payload( $db ) ) ),
 		'streaks'       => array( fstats_ttl(), fn() => fstats_build( fn( $db ) => fstats_streaks_payload( $db ) ) ),
 		'fng'           => array( fstats_ttl(), fn() => fstats_fng_payload( fstats_kept_records() ) ),
+		// The Yeti Challenge board (winter), hourly like the dashboard.
+		'yeti'          => array( fstats_ttl(), fn() => fstats_build( fn( $db ) => fstats_yeti_payload( $db, ...fstats_yeti_season( fstats_region_today() ) ) ) ),
 	);
 }
 

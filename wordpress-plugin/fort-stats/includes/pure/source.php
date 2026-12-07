@@ -88,6 +88,9 @@ interface FStats_Source {
 
 	/** Weeks each PAX posted at their home AO. */
 	public function pax_home_ao_weekly_activity(): array;
+
+	/** Rows: pax_id, handle, beatdowns (days posted), qs (days Q'd), unique_aos — within a window (inclusive). */
+	public function challenge_standings( string $start_date, string $end_date ): array;
 }
 
 /** GloomSchedule (the Q schedule), as the stats repo's gloomschedule/client.py. */

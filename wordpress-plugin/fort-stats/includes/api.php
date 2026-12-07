@@ -5,7 +5,7 @@
  * as the matching stats.f3thefort.com /api/* endpoint, or null when there's no data (not
  * configured, Supabase unreachable with no saved copy, or not found).
  *
- * What every page shows (schedule, backblast feed, last week's summary, dashboard, streaks, FNGs)
+ * What every page shows (schedule, backblast feed, last week's summary, dashboard, streaks, FNGs, Yeti)
  * is read from copies the background job keeps fresh (refresh.php): pages never wait on
  * GloomSchedule, Supabase or Google. What's only fetched on request (archive pages and searches,
  * single backblasts, single months) is cached here: an hour, or 15 minutes for backblasts; text
@@ -243,6 +243,10 @@ function fstats_get_fng() {
 	return fstats_from_kept( 'fng' );
 }
 
+function fstats_get_yeti() {
+	return fstats_from_kept( 'yeti' );
+}
+
 // ── Public: the payload, or null ──────────────────────────────────────────────────────────────
 
 function fort_stats_core() {
@@ -283,6 +287,11 @@ function fort_stats_map() {
 
 function fort_stats_fng() {
 	return fstats_get_fng()[1];
+}
+
+/** The Yeti Challenge board (fstats_yeti_payload()), or null before its first fetch. */
+function fort_stats_yeti() {
+	return fstats_get_yeti()[1];
 }
 
 /** Forgets the on-request cache (Settings → Fort Stats → "Refresh now"); saved copies stay. */

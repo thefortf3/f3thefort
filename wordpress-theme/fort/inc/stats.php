@@ -124,6 +124,9 @@ function fort_st_page( $view, $core ) {
 			return array_merge( $base, array( 'dek' => __( 'Who keeps showing up, week after week.', 'fort' ), 'render' => 'fort_st_streaks' ) );
 		case 'fngs':
 			return array_merge( $base, array( 'dek' => __( 'New guys, who brought them, and where they posted.', 'fort' ), 'render' => 'fort_st_fngs' ) );
+		case 'yeti':
+			$y = fort_stats_yeti();
+			return array_merge( $base, fort_st_yeti_head( $y ), array( 'render' => fn( $c ) => fort_st_yeti( $y, $c ) ) );
 		default:
 			return array_merge( $base, array( 'dek' => __( 'Every post, Q and streak in The Fort, from the backblasts.', 'fort' ), 'render' => 'fort_st_leaderboard' ) );
 	}
@@ -143,6 +146,10 @@ function fort_st_tabs( $view, $core ) {
 		'streaks'     => __( 'Streaks', 'fort' ),
 		'fngs'        => __( 'FNGs', 'fort' ),
 	);
+	// The Yeti Challenge has a tab from December to April (its page is always there).
+	if ( 'yeti' === $view || in_array( (int) substr( fstats_region_today(), 5, 2 ), array( 12, 1, 2, 3, 4 ), true ) ) {
+		$tabs['yeti'] = __( 'Yeti', 'fort' );
+	}
 	$current = array( 'pax' => 'leaderboard', 'ao' => 'aos' )[ $view ] ?? $view;
 	echo '<nav class="fort-st-tabs" aria-label="' . esc_attr__( 'Stats', 'fort' ) . '"><div class="fort-st-tabs__list">';
 	foreach ( $tabs as $id => $label ) {
@@ -617,6 +624,114 @@ function fort_st_fngs( $core ) {
 				</tbody>
 			</table>
 		</div>
+	</section>
+	<?php
+}
+
+// ── The Yeti Challenge (winter) ───────────────────────────────────────────────────────────
+
+/** The Yeti page's kicker, title and dek, from the board's dates and status. */
+function fort_st_yeti_head( $y ) {
+	$head = array( 'kicker' => __( 'Winter challenge', 'fort' ), 'title' => __( 'Yeti Challenge', 'fort' ) );
+	if ( ! $y ) {
+		return $head;
+	}
+	$md            = fn( $iso ) => gmdate( 'M j', strtotime( $iso . ' 00:00:00 UTC' ) );
+	$head['kicker'] = sprintf( /* translators: 1: start date, 2: end date */ __( 'Winter challenge · %1$s – %2$s', 'fort' ), $md( $y['start_date'] ), fort_st_date( $y['end_date'] ) );
+	$rule           = __( 'Every beatdown and Q from the first day of winter to the first day of spring counts.', 'fort' );
+	if ( 'upcoming' === $y['status'] ) {
+		/* translators: 1: date, 2: number of days */
+		$head['dek'] = sprintf( _n( 'Starts %1$s, in %2$d day.', 'Starts %1$s, in %2$d days.', (int) $y['days_until_start'], 'fort' ), gmdate( 'l, F j', strtotime( $y['start_date'] . ' 00:00:00 UTC' ) ), (int) $y['days_until_start'] ) . ' ' . $rule;
+	} elseif ( 'live' === $y['status'] ) {
+		/* translators: %d: number of days */
+		$head['dek'] = sprintf( _n( '%d day left.', '%d days left.', (int) $y['days_left'], 'fort' ), (int) $y['days_left'] ) . ' ' . $rule;
+	} else {
+		$head['dek'] = __( 'Final standings.', 'fort' );
+	}
+	return $head;
+}
+
+function fort_st_yeti( $y, $core ) {
+	if ( ! $y ) {
+		echo '<p class="fort-notice">' . esc_html__( 'The Yeti Challenge board can’t be loaded right now. Check back in a few minutes.', 'fort' ) . '</p>';
+		return;
+	}
+	$by_id = array_column( $y['awards'], null, 'id' );
+	// PAX with a stats page (the board also lists PAX with no F3 name, who don't have one).
+	$known = $core ? array_flip( array_map( 'intval', array_column( $core['pax_stats'] ?? array(), 'user_id' ) ) ) : array();
+	?>
+	<ul class="fort-yeti-awards">
+		<?php foreach ( $y['awards'] as $a ) : ?>
+			<?php
+			$needs = array( sprintf( /* translators: %d: number */ __( '%d+ beatdowns', 'fort' ), $a['beatdowns'] ) );
+			if ( $a['unique_aos'] ) {
+				$needs[] = sprintf( /* translators: %d: number */ __( '%d+ different AOs', 'fort' ), $a['unique_aos'] );
+			}
+			$needs[] = sprintf( /* translators: %d: number */ __( '%d+ Qs', 'fort' ), $a['qs'] );
+			$n       = (int) ( $y['totals'][ $a['id'] ] ?? 0 );
+			?>
+			<li class="fort-yeti-award fort-yeti-award--<?php echo esc_attr( $a['id'] ); ?>">
+				<span class="fort-yeti-award__label"><?php echo esc_html( $a['label'] ); ?></span>
+				<span class="fort-yeti-award__needs"><?php echo esc_html( implode( ' · ', $needs ) ); ?></span>
+				<?php if ( 'upcoming' !== $y['status'] ) : ?>
+					<span class="fort-yeti-award__count"><strong><?php echo esc_html( fort_st_n( $n ) ); ?></strong> <?php echo esc_html( 'final' === $y['status'] ? _n( 'PAX earned it', 'PAX earned it', $n, 'fort' ) : _n( 'PAX so far', 'PAX so far', $n, 'fort' ) ); ?></span>
+				<?php endif; ?>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+
+	<?php if ( ! $y['board'] ) : ?>
+		<p class="fort-dim fort-empty">
+			<?php
+			echo esc_html(
+				'upcoming' === $y['status']
+					? sprintf( /* translators: %s: date */ __( 'The board opens on %s, the first day of winter.', 'fort' ), gmdate( 'F j', strtotime( $y['start_date'] . ' 00:00:00 UTC' ) ) )
+					: __( 'No beatdowns posted yet.', 'fort' )
+			);
+			?>
+		</p>
+		<?php
+		return;
+	endif;
+	?>
+	<section class="fort-st-block">
+		<header class="fort-section__head fort-section__head--amber"><h2 class="fort-h3"><?php echo esc_html( 'final' === $y['status'] ? __( 'Final standings', 'fort' ) : __( 'The board', 'fort' ) ); ?></h2><span class="fort-mono-dim"><?php esc_html_e( 'Days, not workouts: two posts in a day count once', 'fort' ); ?></span></header>
+		<div class="fort-st-table-wrap">
+			<table class="fort-st-table fort-yeti-board">
+				<caption class="screen-reader-text"><?php esc_html_e( 'Yeti Challenge standings', 'fort' ); ?></caption>
+				<thead><tr>
+					<th class="fort-st-num" scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Rank', 'fort' ); ?></span></th>
+					<th scope="col"><?php esc_html_e( 'PAX', 'fort' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Award', 'fort' ); ?></th>
+					<th class="fort-st-num" scope="col"><abbr class="fort-yeti-short" title="<?php esc_attr_e( 'Beatdowns', 'fort' ); ?>"><?php esc_html_e( 'BDs', 'fort' ); ?></abbr><span class="fort-yeti-long"><?php esc_html_e( 'Beatdowns', 'fort' ); ?></span></th>
+					<th class="fort-st-num" scope="col"><?php esc_html_e( 'Qs', 'fort' ); ?></th>
+					<th class="fort-st-num" scope="col"><?php esc_html_e( 'AOs', 'fort' ); ?></th>
+				</tr></thead>
+				<tbody>
+					<?php foreach ( $y['board'] as $p ) : ?>
+						<tr<?php echo $p['award'] ? ' class="is-' . esc_attr( $p['award'] ) . '"' : ''; ?>>
+							<td class="fort-st-num fort-st-rank"><?php echo (int) $p['rank']; ?></td>
+							<td class="fort-st-who"><?php echo isset( $known[ $p['pax_id'] ] ) ? fort_st_pax_link( $p['pax_id'], $p['name'] ) : '<span class="fort-st__name">' . esc_html( $p['name'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
+							<td>
+								<?php if ( $p['award'] ) : ?>
+									<?php $label = $by_id[ $p['award'] ]['label'] ?? $p['award']; ?>
+									<span class="fort-yeti-badge fort-yeti-badge--<?php echo esc_attr( $p['award'] ); ?>" title="<?php echo esc_attr( $label ); ?>"><span class="fort-yeti-long"><?php echo esc_html( $label ); ?></span><span class="fort-yeti-short"><?php echo esc_html( strtok( $label, ' ' ) ); ?></span></span>
+								<?php endif; ?>
+							</td>
+							<td class="fort-st-num is-key"><?php echo (int) $p['beatdowns']; ?></td>
+							<td class="fort-st-num"><?php echo (int) $p['qs']; ?></td>
+							<td class="fort-st-num"><?php echo (int) $p['unique_aos']; ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<p class="fort-st-foot">
+			<?php
+			/* translators: 1: number of PAX, 2: date */
+			echo esc_html( sprintf( _n( '%1$s PAX has posted since %2$s', '%1$s PAX have posted since %2$s', count( $y['board'] ), 'fort' ), fort_st_n( count( $y['board'] ) ), fort_st_date( $y['start_date'] ) ) );
+			?>
+		</p>
 	</section>
 	<?php
 }

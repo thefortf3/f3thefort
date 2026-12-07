@@ -9,6 +9,7 @@
  *   /stats/trends/           trends
  *   /stats/streaks/          streaks
  *   /stats/fngs/             FNGs
+ *   /stats/yeti/             the Yeti Challenge (winter)
  *
  * Filters (range, month, sort, search, page) are ordinary query arguments.
  *
@@ -24,13 +25,14 @@ const FSTATS_VIEWS = array(
 	'trends'      => 'Trends',
 	'streaks'     => 'Streaks',
 	'fngs'        => 'FNGs',
+	'yeti'        => 'Yeti Challenge',
 );
 
 function fstats_register_pages() {
 	add_rewrite_rule( '^stats/?$', 'index.php?fstats_view=leaderboard', 'top' );
 	add_rewrite_rule( '^stats/pax/(\d+)/?$', 'index.php?fstats_view=pax&fstats_id=$matches[1]', 'top' );
 	add_rewrite_rule( '^stats/aos/(\d+)/?$', 'index.php?fstats_view=ao&fstats_id=$matches[1]', 'top' );
-	add_rewrite_rule( '^stats/(aos|trends|streaks|fngs)/?$', 'index.php?fstats_view=$matches[1]', 'top' );
+	add_rewrite_rule( '^stats/(aos|trends|streaks|fngs|yeti)/?$', 'index.php?fstats_view=$matches[1]', 'top' );
 	// The FNG challenge board is gone; old links (and stats.f3thefort.com/fng-challenge) land on FNGs.
 	add_rewrite_rule( '^stats/fng-challenge/?$', 'index.php?fstats_view=fng-challenge', 'top' );
 }
@@ -42,7 +44,7 @@ add_action(
 		// Put the addresses back if a flush happened without them, or they have changed since (e.g. the
 		// plugin was updated in place).
 		$rules = get_option( 'rewrite_rules' );
-		if ( is_array( $rules ) && ! isset( $rules['^stats/(aos|trends|streaks|fngs)/?$'] ) ) {
+		if ( is_array( $rules ) && ! isset( $rules['^stats/(aos|trends|streaks|fngs|yeti)/?$'] ) ) {
 			flush_rewrite_rules( false );
 		}
 	}

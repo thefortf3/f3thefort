@@ -2,7 +2,7 @@
 Theme Name: Fort
 Theme URI: https://f3thefort.com
 Description: F3 The Fort — the site The Fort Weekly newsletter summarizes. Events and region info come from the Fort Weekly plugin; workouts and backblast stats come from the stats API; posts and pages work as usual.
-Version: 0.7.0
+Version: 0.8.0
 Requires at least: 6.0
 Requires PHP: 8.3
 Author: F3 The Fort
@@ -521,6 +521,21 @@ button.fort-st-seg__opt { background: none; border: 0; border-bottom: 1px solid 
 .fort-st-ao, .fort-st-ao a { color: var(--text-dim); font-size: 15px; }
 .fort-st-ao a:hover { color: var(--amber-bright); }
 .fort-st-foot { margin: 18px 0 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--text-mute); }
+/* The Yeti Challenge: the two awards, then the board */
+.fort-yeti-awards { list-style: none; margin: 0 0 52px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.fort-yeti-award { display: flex; flex-direction: column; gap: 8px; padding: 24px 26px 26px; background: var(--panel); border-top: 3px solid var(--amber); }
+.fort-yeti-award--winter { border-top-color: var(--accent2); }
+.fort-yeti-award__label { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: 0.03em; line-height: 1.05; text-transform: uppercase; color: var(--amber-bright); }
+.fort-yeti-award--winter .fort-yeti-award__label { color: var(--accent2); }
+.fort-yeti-award__needs { font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; color: var(--text-bright); }
+.fort-yeti-award__count { margin-top: 6px; font-size: 16px; color: var(--text-dim); }
+.fort-yeti-award__count strong { font-family: var(--display); font-size: 26px; font-weight: 700; color: var(--text-bright); }
+.fort-yeti-board tr.is-beast td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+.fort-yeti-board tr.is-winter td:first-child { box-shadow: inset 3px 0 0 var(--accent2); }
+.fort-yeti-badge { display: inline-block; padding: 4px 9px 3px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.fort-yeti-badge--beast { background: var(--amber); color: var(--on-accent); }
+.fort-yeti-badge--winter { border: 1px solid var(--accent2); color: var(--accent2); padding: 3px 8px 2px; }
+.fort-yeti-short { display: none; text-decoration: none; }
 .fort-st-pager { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 28px 0 8px; }
 
 /* Bars, sparklines */
@@ -590,6 +605,15 @@ button.fort-st-seg__opt { background: none; border: 0; border-bottom: 1px solid 
 }
 @media (max-width: 720px) {
 	.fort-st-wide { display: none; }
+	.fort-yeti-awards { margin-bottom: 40px; }
+	.fort-yeti-award { padding: 20px 20px 22px; }
+	.fort-yeti-award__label { font-size: 26px; }
+	.fort-yeti-short { display: inline; }
+	.fort-yeti-long { display: none; }
+	.fort-yeti-badge { padding: 3px 6px 2px; font-size: 10px; letter-spacing: 0.06em; }
+	.fort-st-table.fort-yeti-board th, .fort-st-table.fort-yeti-board td { padding-left: 6px; padding-right: 6px; }
+	.fort-st-table.fort-yeti-board .fort-st-rank { width: 26px; }
+	.fort-yeti-board .fort-st-who .fort-st__name { font-size: 15px; }
 	.fort-st-tabs__synced { display: none; }
 	.fort-st-tabs__list { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: 24px; }
 	.fort-st-find { margin-left: 0; flex: 1 1 100%; }

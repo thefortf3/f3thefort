@@ -76,6 +76,11 @@ class FStats_Test_Source implements FStats_Source {
 	public function pax_double_weekly_activity(): array { return array(); }
 	public function pax_dow_weekly_activity( int $dow ): array { return array(); }
 	public function pax_home_ao_weekly_activity(): array { return array(); }
+	public $standings = array();
+	public function challenge_standings( string $start_date, string $end_date ): array {
+		$this->calls[] = array( 'challenge_standings', $start_date, $end_date );
+		return $this->standings;
+	}
 }
 
 class FStats_Test_Schedule implements FStats_Schedule {

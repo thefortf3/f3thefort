@@ -24,6 +24,7 @@ add_action(
 			'/schedule'                     => fn( $r ) => fstats_get_schedule( $r['days'] ?? 7 ),
 			'/map'                          => fn( $r ) => fstats_get_map(),
 			'/fng'                          => fn( $r ) => fstats_get_fng(),
+			'/yeti'                         => fn( $r ) => fstats_get_yeti(),
 		);
 		foreach ( $routes as $path => $get ) {
 			register_rest_route(

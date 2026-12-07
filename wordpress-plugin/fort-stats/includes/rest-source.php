@@ -98,6 +98,8 @@ function fstats_rpc_for( $method, array $a ) {
 			return array( 'stats_api_backblast', array( 'p_event_instance_id' => (int) $a[0] ) );
 		case 'pax_top_aos':
 			return array( 'stats_api_pax_top_aos', array( 'p_top_n_per_pax' => $a[0] ?? 5 ) );
+		case 'challenge_standings':
+			return array( 'stats_api_challenge_standings', array( 'p_start' => $a[0], 'p_end' => $a[1] ) );
 		case 'pax_dow_weekly_activity':
 			return array( 'stats_api_pax_dow_weekly_activity', array( 'p_dow' => (int) $a[0] ) );
 		default: // No arguments.
@@ -199,6 +201,9 @@ class FStats_Rest_Source implements FStats_Source {
 		return (array) $this->call( __FUNCTION__, func_get_args(), array() );
 	}
 	public function pax_home_ao_weekly_activity(): array {
+		return (array) $this->call( __FUNCTION__, func_get_args(), array() );
+	}
+	public function challenge_standings( string $start_date, string $end_date ): array {
 		return (array) $this->call( __FUNCTION__, func_get_args(), array() );
 	}
 }
