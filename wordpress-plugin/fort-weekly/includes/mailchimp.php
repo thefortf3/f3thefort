@@ -37,12 +37,6 @@ function fortw_mc_send_hhmm() {
 	return preg_match( '/^([01]\d|2[0-3]):(00|15|30|45)$/', $t ) ? $t : '20:00'; // Mailchimp schedules on the quarter hour.
 }
 
-/** The campaign's page in Mailchimp (log-in needed), where it can be previewed and test-sent. */
-function fortw_mc_campaign_url( $web_id ) {
-	$dc = substr( (string) strrchr( FORT_MAILCHIMP_API_KEY, '-' ), 1 );
-	return 'https://' . ( $dc ? $dc : 'us10' ) . '.admin.mailchimp.com/campaigns/show?id=' . rawurlencode( (string) $web_id );
-}
-
 function fortw_mc_from() {
 	return array(
 		'name'  => defined( 'FORT_MAILCHIMP_FROM_NAME' ) ? FORT_MAILCHIMP_FROM_NAME : 'The Fort Weekly',
@@ -97,7 +91,7 @@ function fortw_mc_request( $method, $path, $body = null ) {
  * With $schedule false (a draft-only site) it only saves: a scheduled campaign is left alone and
  * a paused one stays paused.
  *
- * Returns array( id, web_id, url (the campaign in Mailchimp), preview (its web version, once
+ * Returns array( id, web_id, preview (its web version, once
  * scheduled; '' otherwise), action: created|updated, scheduled (bool), send_at (UTC, or ''),
  * paused (bool), title, subject ) or WP_Error.
  */
@@ -208,7 +202,6 @@ function fortw_mc_publish( $html, $today, $schedule = true, $now = null ) {
 	return array(
 		'id'        => $id,
 		'web_id'    => $web_id,
-		'url'       => fortw_mc_campaign_url( $web_id ),
 		'preview'   => $preview,
 		'action'    => $action,
 		'scheduled' => (bool) $schedule,

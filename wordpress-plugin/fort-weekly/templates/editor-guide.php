@@ -56,7 +56,7 @@ $fortw_screen = function ( $page, $label ) {
 	</li>
 	<li><strong>Saturday or Sunday: check the issue.</strong> Open <strong>Newsletter</strong>, read the preview at <strong>Phone</strong> and <strong>Email width</strong>, and fix anything on the event or region screens. The preview updates when you reload.</li>
 	<li><strong>Publish to Mailchimp.</strong> It schedules the issue to go out on Sunday at 8pm. Publish again any time before then to replace it with the latest.</li>
-	<li><strong>Check it.</strong> Open <strong>Preview</strong> to read it as subscribers will see it. Anyone can open that link, so you can post it for the other editors. To send yourself a test, use <strong>Open in Mailchimp</strong>.</li>
+	<li><strong>Check it.</strong> Open <strong>Preview</strong> to read it as subscribers will see it. Anyone can open that link, so you can post it for the other editors.</li>
 </ol>
 <p>Nothing needs clearing out afterwards. Events leave the newsletter on their own once their last date has passed.</p>
 
@@ -143,13 +143,9 @@ $fortw_screen = function ( $page, $label ) {
 <ol>
 	<li>On <?php echo $fortw_screen( 'fortw-newsletter', 'Fort Weekly → Newsletter' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>, click <strong>Publish to Mailchimp</strong>. The confirmation names the issue and when it goes out; click OK.</li>
 	<li>It creates the coming Sunday's campaign, or updates the one already there. The campaign is named for the Sunday ("December 6, 2026") and its subject is "F3 The Fort Weekly Newsletter - 12/06/2026".</li>
-	<li>A message confirms "Published: “December 6, 2026” is scheduled to go out Sunday, December 6 at 8:00pm", with two links:
-		<ul>
-			<li><strong>Preview ↗</strong>: the issue as subscribers will see it. Anyone with the link can open it, no log-in needed.</li>
-			<li><strong>Open in Mailchimp ↗</strong>: the campaign itself (log in to Mailchimp first), where you can send yourself a test.</li>
-		</ul>
-	</li>
-	<li><strong>Recently published</strong>, at the bottom of the screen, lists who published which issue and when, with the same links.</li>
+	<li>A message confirms "Published: “December 6, 2026” is scheduled to go out Sunday, December 6 at 8:00pm", with a <strong>Preview ↗</strong> link: the issue as subscribers will see it. Anyone with the link can open it, no log-in needed.</li>
+	<li><strong>Leave the scheduled campaign alone in Mailchimp.</strong> Opening it there to edit pauses it, and a paused issue doesn't go out. If that happens, press <strong>Publish to Mailchimp</strong> again to schedule it.</li>
+	<li><strong>Recently published</strong>, at the bottom of the screen, lists who published which issue and when, with its Preview link.</li>
 </ol>
 <p><strong>Changed something?</strong> Publish again before the send time. WordPress takes the scheduled issue back, updates it and schedules it again for the same time.</p>
 <ul>

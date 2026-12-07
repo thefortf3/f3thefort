@@ -141,11 +141,8 @@ function fortw_render_newsletter_page() {
 					<?php echo esc_html( $result['message'] ); ?>
 					<?php if ( ! empty( $result['preview'] ) ) : ?>
 						<a href="<?php echo esc_url( $result['preview'] ); ?>" target="_blank" rel="noopener"><strong><?php esc_html_e( 'Preview ↗', 'fort-weekly' ); ?></strong></a>
-						<span aria-hidden="true">·</span>
 					<?php endif; ?>
-					<?php if ( ! empty( $result['url'] ) ) : ?>
-						<a href="<?php echo esc_url( $result['url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open in Mailchimp ↗', 'fort-weekly' ); ?></a>
-					<?php endif; ?>
+					<?php // No link to the campaign in Mailchimp: opening a scheduled campaign there pauses it. ?>
 				</p>
 			</div>
 		<?php endif; ?>
@@ -211,11 +208,7 @@ function fortw_render_newsletter_page() {
 						<tr>
 							<td><?php echo esc_html( fortw_local_time( $row['at'], 'M j, g:ia' ) ); ?></td>
 							<td>
-								<?php if ( ! empty( $row['url'] ) ) : ?>
-									<a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $row['title'] ); ?></a>
-								<?php else : ?>
-									<?php echo esc_html( $row['title'] ); ?>
-								<?php endif; ?>
+								<?php echo esc_html( $row['title'] ); ?>
 								<?php if ( ! empty( $row['preview'] ) ) : ?>
 									· <a href="<?php echo esc_url( $row['preview'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview', 'fort-weekly' ); ?></a>
 								<?php endif; ?>
@@ -304,7 +297,7 @@ add_action(
 			$log = (array) get_option( 'fortw_issue_log', array() );
 			array_unshift(
 				$log,
-				array( 'at' => current_time( 'mysql', true ), 'user' => wp_get_current_user()->display_name, 'title' => $result['title'], 'campaign_id' => $result['id'], 'url' => $result['url'], 'preview' => $result['preview'], 'action' => $result['action'], 'send_at' => $result['send_at'], 'entries' => $ids )
+				array( 'at' => current_time( 'mysql', true ), 'user' => wp_get_current_user()->display_name, 'title' => $result['title'], 'campaign_id' => $result['id'], 'preview' => $result['preview'], 'action' => $result['action'], 'send_at' => $result['send_at'], 'entries' => $ids )
 			);
 			update_option( 'fortw_issue_log', array_slice( $log, 0, 52 ), false );
 			if ( $result['scheduled'] ) {
@@ -319,7 +312,7 @@ add_action(
 				/* translators: 1: created/updated, 2: campaign name */
 				$message = sprintf( __( 'Mailchimp draft %1$s: “%2$s”.', 'fort-weekly' ), 'created' === $result['action'] ? __( 'created', 'fort-weekly' ) : __( 'updated', 'fort-weekly' ), $result['title'] );
 			}
-			$note = array( 'message' => $message, 'url' => $result['url'], 'preview' => $result['preview'] );
+			$note = array( 'message' => $message, 'preview' => $result['preview'] );
 		}
 		set_transient( 'fortw_mc_result_' . get_current_user_id(), $note, 120 );
 		wp_safe_redirect( admin_url( 'edit.php?post_type=' . FORTW_POST_TYPE . '&page=fortw-newsletter' ) );
