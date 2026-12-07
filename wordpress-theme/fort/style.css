@@ -1,0 +1,866 @@
+/*
+Theme Name: Fort
+Theme URI: https://f3thefort.com
+Description: F3 The Fort — the site The Fort Weekly newsletter summarizes. Events and region info come from the Fort Weekly plugin; workouts and backblast stats come from the stats API; posts and pages work as usual.
+Version: 0.9.0
+Requires at least: 6.1
+Requires PHP: 8.3
+Author: F3 The Fort
+Text Domain: fort
+License: GNU General Public License v2 or later
+Update URI: https://github.com/thefortf3/f3thefort
+*/
+
+/* The Volt look (style 5 in the style previews): graphite, an electric lime accent and an ice-blue
+   second. The "amber" names date from the first, amber-only palette: --amber is the accent fill,
+   --amber-bright the accent for text. The rest of Volt is at the end of this file. */
+:root {
+	--bg: #14171a;
+	--bg-deep: #0f1214;
+	--panel: #1c2024;
+	--panel-2: #242a2f;
+	--line: #262c31;
+	--line-2: #38414a;
+	--text: #d3d9de;
+	--text-dim: #aab3bb;
+	--text-mute: #8f99a2;
+	--text-bright: #f6f9fb;
+	--amber: #c6f432;
+	--amber-bright: #d8ff55;
+	--accent2: #9fe8ff;
+	--link-hover: #e4ff88; /* Links on mouse-over: a lighter lime. */
+	--on-accent: #12160a; /* Text on an accent fill. */
+	--display: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+	--mono: 'JetBrains Mono', 'Courier New', monospace;
+	--body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+	/* Map tiles (OpenStreetMap) darkened to match; light styles set none. */
+	--map-tiles: invert(1) hue-rotate(180deg) brightness(0.82) contrast(0.88) saturate(0.3);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--amber-bright); text-decoration: none; }
+a:hover { color: var(--link-hover); }
+:focus-visible { outline: 2px solid var(--amber-bright); outline-offset: 2px; }
+
+.fort-skip { position: absolute; left: -9999px; top: 0; background: var(--amber); color: var(--on-accent); padding: 10px 14px; z-index: 100; }
+.fort-skip:focus { left: 12px; top: 12px; }
+
+.fort-wrap { max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+.fort-wrap--narrow { max-width: 760px; }
+
+/* Type helpers */
+.fort-amber { color: var(--amber-bright); }
+.fort-accent2 { color: var(--accent2); }
+.fort-dim { color: var(--text-dim); }
+.fort-mono-dim { font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+.fort-label { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--text-mute); text-transform: uppercase; }
+.fort-h2 { margin: 0; font-family: var(--display); font-size: 32px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-bright); line-height: 1.1; }
+.fort-h3 { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-bright); }
+.fort-meta { font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+.fort-more { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; padding: 4px 0; display: inline-block; }
+.fort-tag { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; padding: 2px 7px; border: 1px solid currentColor; margin-left: 8px; vertical-align: 1px; }
+.fort-entry__tags .fort-tag:first-child { margin-left: 0; }
+.fort-tag--muted { color: var(--text-mute); }
+.fort-badge { align-self: flex-start; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; padding: 4px 9px; background: var(--amber); color: var(--on-accent); }
+.fort-btn { display: inline-block; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 20px; background: var(--amber); color: var(--on-accent); border: 1px solid var(--amber); cursor: pointer; }
+.fort-btn:hover { background: var(--amber-bright); color: var(--on-accent); }
+.fort-btn--outline { background: transparent; color: var(--amber-bright); }
+.fort-btn--outline:hover { background: color-mix(in srgb, var(--amber) 10%, transparent); color: var(--amber-bright); }
+.fort-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 8px; }
+.fort-actions--full .fort-btn { flex: 1 1 220px; text-align: center; }
+.fort-cal { margin: 22px 0 0; scroll-margin-top: 24px; }
+.fort-cal .fort-label { display: block; margin: 0 0 10px; font-weight: 400; }
+.fort-cal:target .fort-btn { border-color: var(--amber-bright); }
+.fort-empty { padding: 28px 0; }
+
+/* Header */
+.fort-header { border-bottom: 1px solid var(--line); }
+.fort-header__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 16px; padding-bottom: 16px; }
+.fort-brand { display: inline-flex; align-items: center; gap: 14px; font-family: var(--display); font-size: 24px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-bright); }
+/* The Fort's shield (assets/fort-logo.png, cut from the 2017 logo). Drawn as a mask so it takes the
+   text colour of whatever style is showing, light pages included. 219×240 is the file's shape. */
+.fort-mark { display: block; flex: none; height: 56px; aspect-ratio: 219 / 240; background: currentColor; -webkit-mask: url(assets/fort-logo.png) center / contain no-repeat; mask: url(assets/fort-logo.png) center / contain no-repeat; }
+.fort-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.fort-nav__list { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 0; list-style: none; }
+.fort-nav__list a { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); padding: 8px 0; display: inline-block; }
+.fort-nav__list a:hover, .fort-nav__list a[aria-current], .fort-nav__list .current-menu-item a { color: var(--text-bright); }
+.fort-nav .fort-btn { padding: 11px 16px; }
+/* Too narrow for one row (under ~1080px): Submit is pinned beside the brand and the links get the
+   row below, instead of wrapping into a third row. Phones adjust this further down. */
+@media (max-width: 1080px) {
+	.fort-header__inner { position: relative; }
+	.fort-nav { width: 100%; }
+	.fort-nav .fort-btn { position: absolute; top: 21px; right: 32px; }
+}
+
+/* Homepage */
+.fort-home { padding-top: 48px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 80px; }
+.fort-notice { padding: 24px; background: var(--panel); }
+
+.fort-featured { display: flex; background: var(--panel); }
+/* A fixed height with the image shown whole (flyers carry text, so no cropping): a wide photo fills
+   it, a square or tall flyer sits centred on the dark backdrop instead of stretching the card. */
+.fort-featured__media { flex: 0 1 auto; max-width: 58%; height: 380px; display: flex; align-items: center; justify-content: center; background: var(--panel-2); overflow: hidden; }
+.fort-featured__media img { width: auto; height: 100%; max-width: 100%; object-fit: contain; }
+.fort-featured__body { flex: 1 1 360px; min-width: 0; padding: 40px 48px; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+.fort-featured__when { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.fort-featured__date { font-family: var(--display); font-size: 26px; font-weight: 500; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; color: var(--amber-bright); }
+.fort-featured__time { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--text-bright); padding-left: 16px; border-left: 2px solid var(--line-2); }
+.fort-featured__title { margin: 0; font-family: var(--display); font-size: 44px; font-weight: 600; line-height: 1.06; letter-spacing: 0.02em; }
+.fort-featured__title a { color: var(--text-bright); }
+.fort-featured__summary { margin: 0; font-size: 18px; line-height: 1.6; max-width: 46ch; }
+@media (max-width: 900px) {
+	.fort-featured { flex-direction: column; }
+	.fort-featured__media { max-width: none; height: 300px; }
+	.fort-featured__body { flex: none; } /* Its 360px basis is a width side by side, not a height when stacked. */
+}
+
+/* Who we are */
+.fort-about { position: relative; display: flex; flex-wrap: wrap; gap: 40px 64px; padding-top: 8px; }
+/* "Hide this on future visits" (needs JavaScript): a gold outline marks what it hides, brighter
+   while the button is hovered or focused; once hidden, a slim bar can bring it back. */
+.fort-about__hide, .fort-about-bar { display: none; }
+.fort-js .fort-about { padding: 24px 32px 68px; border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent); transition: border-color 0.15s, box-shadow 0.15s; }
+.fort-js .fort-about:has(.fort-about__hide:hover, .fort-about__hide:focus-visible),
+.fort-js .fort-about.is-armed { border-color: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 25%, transparent); }
+.fort-js .fort-about__hide { display: inline-flex; gap: 8px; align-items: center; position: absolute; bottom: 14px; right: 14px; padding: 7px 12px; background: transparent; border: 1px solid var(--amber); color: var(--amber-bright); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.fort-js .fort-about__hide:hover, .fort-js .fort-about__hide:focus-visible { background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.fort-about-hidden .fort-about { display: none; }
+.fort-about-hidden .fort-about-bar { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0; padding: 12px 16px; border: 1px solid var(--line-2); font-size: 15px; color: var(--text-dim); }
+.fort-about-bar__show { background: none; border: 0; padding: 0; color: var(--amber-bright); font: inherit; font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; cursor: pointer; }
+.fort-about-bar__show:hover { color: var(--link-hover); }
+.fort-about__intro { flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px; }
+.fort-about__intro p { margin: 0; font-size: 18px; line-height: 1.65; }
+.fort-about__title { margin: 0; font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1.08; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-bright); }
+.fort-about__lede { color: var(--text-bright); }
+.fort-about__fng { margin-top: 8px; padding: 20px 22px; border-left: 3px solid var(--amber); background: var(--panel); display: flex; flex-direction: column; gap: 12px; }
+.fort-about__fng p { font-size: 17px; }
+.fort-about__fng .fort-actions { margin-top: 0; }
+.fort-about__side { flex: 1 1 360px; display: flex; flex-direction: column; gap: 24px; }
+/* The shield, large: beside the "Who we are" heading, and at the head of the About page. */
+.fort-mark--lg, .fort-mark--xl { -webkit-mask-image: url(assets/fort-logo-lg.png); mask-image: url(assets/fort-logo-lg.png); color: var(--text-bright); }
+.fort-mark--lg { height: 132px; }
+.fort-mark--xl { height: 240px; }
+.fort-about__brand { display: flex; gap: 24px; align-items: center; }
+.fort-about__intro > .fort-more { align-self: flex-start; margin-top: -6px; }
+.fort-fs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fort-fs__tile { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 18px; row-gap: 2px; align-items: baseline; padding: 18px 20px; background: var(--panel); }
+.fort-fs__num { grid-row: span 2; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--amber); text-transform: uppercase; }
+.fort-fs__name { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text-bright); line-height: 1.2; }
+.fort-fs__text { font-size: 15px; line-height: 1.5; color: var(--text-dim); }
+.fort-principles { padding: 4px 2px 0; }
+.fort-principles__head { color: var(--accent2); margin-bottom: 10px; }
+.fort-principles__list { margin: 0; padding: 0; list-style: none; counter-reset: p; display: grid; gap: 6px; }
+.fort-principles__list li { counter-increment: p; display: grid; grid-template-columns: 28px minmax(0, 1fr); font-size: 16px; line-height: 1.45; color: var(--text); }
+.fort-principles__list li::before { content: counter(p); font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--accent2); line-height: 1.3; }
+
+/* About page: the shield and who we are, the "In the community" tiles, then what F3 is. */
+.fort-aboutpg__hero { display: flex; gap: 48px; align-items: center; padding: 8px 0 24px; }
+.fort-aboutpg__heading { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.fort-aboutpg__heading .fort-kicker { margin-bottom: 0; }
+.fort-aboutpg__title { font-size: 56px; text-transform: uppercase; }
+.fort-aboutpg__lede { margin: 0; font-size: 20px; line-height: 1.6; color: var(--text-bright); }
+.fort-aboutpg__section { margin-top: 64px; }
+.fort-impact { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.fort-impact__item { display: flex; flex-direction: column; gap: 4px; padding: 26px 24px 28px; background: var(--panel); border-top: 3px solid var(--amber); }
+.fort-impact__fig { font-family: var(--display); font-size: 76px; font-weight: 700; line-height: 1; color: var(--amber-bright); }
+.fort-impact__label { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-bright); }
+.fort-impact__text { margin-top: 6px; font-size: 17px; line-height: 1.5; color: var(--text); }
+.fort-aboutpg__prose { max-width: 760px; margin-top: 48px; }
+.fort-aboutpg__f3 { margin-top: 24px; }
+
+.fort-stat__num { font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1; color: var(--text-bright); }
+.fort-stat__num small { font-size: 17px; color: var(--text-mute); font-weight: 400; }
+
+.fort-columns { display: flex; flex-wrap: wrap; gap: 72px; align-items: flex-start; }
+.fort-columns__main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 80px; }
+.fort-columns__side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 56px; }
+
+.fort-section__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; padding-bottom: 14px; border-bottom: 2px solid var(--line-2); margin-bottom: 4px; }
+.fort-section__head--amber { border-bottom-color: var(--amber); }
+.fort-section__head--accent2 { border-bottom-color: var(--accent2); }
+/* Small label above a section title; amber for events, steel blue for workouts and backblasts. */
+.fort-kicker { display: block; margin-bottom: 6px; font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
+.fort-kicker.fort-accent2 { color: var(--accent2); }
+
+/* Workout / backblast sections sit on a tinted band so the page alternates: events on the plain
+   background, gloom on the band. Boxed in the desktop column, full-bleed on phones. */
+.fort-band { --band: color-mix(in srgb, var(--accent2) 7%, var(--panel)); background: var(--band); padding: 32px 32px 36px; }
+.fort-band .fort-bb { background: var(--bg); }
+.fort-band .fort-lineup__row { border-top-color: var(--line-2); }
+
+.fort-day { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 28px; padding: 32px 0; border-bottom: 1px solid var(--line); }
+.fort-day__date { display: flex; flex-direction: column; align-items: center; }
+.fort-day__dow { font-family: var(--mono); font-size: 11px; color: var(--text-mute); letter-spacing: 0.06em; }
+.fort-day__num { font-family: var(--display); font-size: 38px; font-weight: 700; line-height: 1; color: var(--amber-bright); }
+.fort-day__mon { display: none; font-family: var(--mono); font-size: 11px; color: var(--text-mute); letter-spacing: 0.06em; }
+.fort-day__entries { display: flex; flex-direction: column; gap: 36px; }
+.fort-week-entry { display: flex; flex-wrap: wrap; gap: 24px; }
+/* Don't miss: This week's entries, each on a quiet panel (the accent edge is Featured's). */
+.fort-dm { background: var(--panel); padding: 20px 22px; margin-top: 14px; }
+.fort-week-entry__body { flex: 999 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px; max-width: 64ch; }
+.fort-when { font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+.fort-when .fort-badge { margin-left: 10px; padding: 2px 7px; }
+.fort-coming__meta .fort-badge { margin-right: 8px; padding: 2px 7px; }
+.fort-entry-title { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.2; }
+.fort-entry-title a { color: var(--text-bright); }
+.fort-entry-title a:hover { color: var(--amber-bright); }
+.fort-summary { margin: 0; font-size: 17px; line-height: 1.65; }
+.fort-thumb { flex: 0 0 140px; }
+.fort-thumb img { width: 140px; height: auto; max-height: 220px; object-fit: contain; object-position: left top; }
+
+.fort-coming-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 48px; }
+.fort-coming { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line); color: var(--text-dim); }
+.fort-coming__date { display: flex; flex-direction: column; align-items: center; }
+.fort-coming__num { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1; color: var(--amber-bright); }
+.fort-coming__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fort-coming__title { font-family: var(--display); font-size: 19px; font-weight: 600; color: var(--text-bright); }
+.fort-coming:hover .fort-coming__title { color: var(--amber-bright); }
+.fort-coming__summary { font-size: 15px; line-height: 1.5; }
+.fort-coming__meta { font-family: var(--mono); font-size: 11px; color: var(--text-mute); }
+.fort-coming__meta .fort-tag { margin: 0 8px 0 0; }
+
+.fort-bb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin: 24px 0; }
+.fort-bb-grid--wide { margin-top: 32px; }
+.fort-bb { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px; background: var(--panel); border-top: 2px solid var(--accent2); color: var(--text-dim); }
+.fort-bb__head { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--text-mute); }
+.fort-bb__title { font-family: var(--display); font-size: 22px; font-weight: 600; line-height: 1.15; color: var(--text-bright); }
+a.fort-bb:hover .fort-bb__title { color: var(--amber-bright); }
+.fort-bb__meta { font-family: var(--mono); font-size: 12px; }
+
+.fort-lineup-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); column-gap: 40px; }
+.fort-lineup__day { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 18px 0 10px; font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: 0.03em; color: var(--text-bright); }
+.fort-lineup__list { list-style: none; margin: 0; padding: 0; }
+.fort-lineup__row { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.fort-lineup__time { font-family: var(--mono); font-size: 12px; color: var(--accent2); }
+.fort-lineup__ao, .fort-lineup__ao a { font-family: var(--display); font-weight: 600; color: var(--text-bright); }
+.fort-lineup__q { color: var(--text-dim); text-align: right; }
+.fort-lineup__row.is-other .fort-lineup__time { color: var(--text-mute); }
+
+.fort-ongoing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+.fort-card { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; background: var(--panel); color: var(--text-dim); }
+.fort-card__title { font-family: var(--display); font-size: 19px; font-weight: 600; color: var(--text-bright); }
+.fort-card__text { font-size: 15px; line-height: 1.55; }
+
+.fort-panel { padding: 28px; background: var(--panel); display: flex; flex-direction: column; gap: 14px; }
+.fort-panel p { margin: 0; }
+.fort-panel--accent2 { border-top: 2px solid var(--accent2); background: color-mix(in srgb, var(--accent2) 8%, var(--bg)); }
+.fort-side-section { display: flex; flex-direction: column; gap: 20px; }
+.fort-side-section__head { padding-bottom: 10px; border-bottom: 1px solid var(--accent2); }
+.fort-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+.fort-stats-grid .fort-stat__num { font-size: 36px; display: block; }
+.fort-trend { width: 100%; height: 56px; }
+.fort-trend rect { fill: var(--line-2); }
+.fort-trend rect.is-last { fill: var(--accent2); }
+.fort-every__col { display: flex; flex-direction: column; gap: 8px; }
+.fort-every__item { font-size: 16px; line-height: 1.5; color: var(--text-bright); }
+/* "Every week" moves up under the workouts once the sidebar stacks below the main column, which
+   happens under 996px (560px main + 300px side + 72px gap + 64px padding). */
+.fort-every-stacked { display: none; }
+.fort-every-stacked__cols { display: flex; flex-direction: column; gap: 28px; margin-top: 20px; }
+@media (max-width: 995px) {
+	.fort-every-stacked { display: block; }
+	.fort-every-side { display: none; }
+}
+
+/* Entry / post / page */
+.fort-entry { padding: 32px 0 80px; }
+.fort-back { margin-bottom: 18px; }
+.fort-entry__head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.fort-entry__title { margin: 0; font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1.05; letter-spacing: 0.02em; color: var(--text-bright); }
+.fort-entry__dek { margin: 0; font-size: 20px; line-height: 1.45; font-style: italic; color: var(--text-dim); }
+.fort-entry__hero { margin: 0 0 24px; }
+.fort-entry__hero img { width: 100%; max-height: 80vh; object-fit: contain; background: var(--panel-2); }
+.fort-facts { display: grid; grid-template-columns: 80px minmax(0, 1fr); row-gap: 14px; column-gap: 14px; margin: 0 0 20px; padding: 18px; background: var(--panel); }
+.fort-facts dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); padding-top: 4px; }
+.fort-facts dd { margin: 0; font-size: 17px; color: var(--text-bright); }
+.fort-facts__date { display: block; }
+.fort-prose { margin-top: 28px; font-size: 18px; line-height: 1.7; }
+.fort-prose h2, .fort-prose h3 { font-family: var(--display); letter-spacing: 0.03em; color: var(--text-bright); line-height: 1.2; }
+.fort-prose img { margin: 16px 0; }
+/* Embeds in old posts and pages often have fixed widths (e.g. a 640px video). */
+.fort-prose iframe, .fort-prose video, .fort-prose embed, .fort-prose object, .fort-prose table { max-width: 100%; }
+.fort-prose img, .fort-prose video { height: auto; }
+.fort-prose ul, .fort-prose ol { padding-left: 1.5rem; }
+.fort-prose blockquote { margin: 16px 0; padding-left: 16px; border-left: 2px solid var(--line-2); color: var(--text-dim); }
+.fort-prose a { text-decoration: underline; text-underline-offset: 3px; }
+.fort-video { margin-top: 24px; }
+.fort-video iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+.fort-related { margin-top: 56px; }
+.fort-post-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 13px; }
+
+/* Archive */
+.fort-archive { padding-top: 40px; padding-bottom: 80px; }
+.fort-archive .search-form { display: flex; gap: 8px; }
+.fort-pagination .nav-links { display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 13px; }
+.fort-pagination .page-numbers { padding: 8px 12px; background: var(--panel); color: var(--text); }
+.fort-pagination .current { background: var(--amber); color: var(--on-accent); }
+
+/* Forms */
+.search-form label { flex: 1; }
+.search-field, .fort-form input, .fort-form textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; background: var(--bg-deep); border: 1px solid var(--line-2); color: var(--text-bright); border-radius: 0; }
+.search-field:focus, .fort-form input:focus, .fort-form textarea:focus { outline: none; border-color: var(--amber); }
+.search-submit { font-family: var(--mono); font-size: 12px; padding: 12px 16px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); cursor: pointer; }
+.fort-form { display: flex; flex-direction: column; gap: 18px; }
+.fort-field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 140px; min-width: 0; }
+.fort-form > .fort-field { flex: none; } /* The 140px basis is a width for fields side by side in a row, not a height. */
+.fort-field--grow { flex: 3 1 240px; }
+.fort-field-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.fort-field label, .fort-fieldset legend { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); }
+.fort-field.is-invalid input, .fort-field.is-invalid textarea { border-color: #d98a6a; }
+.fort-req { color: var(--amber-bright); }
+.fort-fieldset { border: 1px solid var(--line-2); padding: 14px 16px; margin: 0; }
+.fort-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.fort-alert { padding: 14px 16px; margin-bottom: 20px; border: 1px solid var(--line-2); background: var(--panel); }
+.fort-alert--ok { border-color: var(--accent2); }
+.fort-alert--error { border-color: #d98a6a; color: #f0c1ad; }
+
+/* Schedule (page-schedule.php): the day's AOs beside a sticky map. The bar, body and map are the
+   old map page's (fort-loc); rows are time · AO · Q and open to the details. */
+.fort-loc .fort-entry__head { margin-bottom: 18px; }
+.fort-loc__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 36px; margin: 0 0 20px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+button.fort-st-seg__opt { background: none; border: 0; border-bottom: 1px solid transparent; border-radius: 0; cursor: pointer; }
+.fort-st-seg[hidden] { display: none; }
+.fort-loc__near { display: inline-flex; align-items: center; gap: 9px; margin-left: auto; padding: 9px 13px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent2); background: none; border: 1px solid var(--line-2); cursor: pointer; }
+.fort-loc__near:hover { border-color: var(--accent2); color: var(--text-bright); }
+.fort-loc__near[aria-pressed="true"] { border-color: var(--accent2); color: var(--text-bright); }
+.fort-loc__near[hidden] { display: none; }
+.fort-loc__near-dot { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
+.fort-loc__near[aria-pressed="true"] .fort-loc__near-dot { background: var(--accent2); border-color: var(--accent2); }
+.fort-loc__near.is-busy .fort-loc__near-dot { animation: fort-blink 0.9s ease-in-out infinite alternate; }
+@keyframes fort-blink { to { opacity: 0.25; } }
+
+.fort-loc__body { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); grid-template-areas: "list map"; gap: 0 36px; align-items: start; margin-top: 4px; }
+.fort-loc__body.is-nomap { grid-template-columns: minmax(0, 560px); grid-template-areas: "list"; }
+.fort-loc__mapcol { grid-area: map; position: sticky; top: 16px; }
+.fort-loc__mapcol[hidden] { display: none; }
+.fort-loc__map { height: min(700px, calc(100vh - 64px)); min-height: 420px; background: var(--panel); border-top: 2px solid var(--amber); }
+.fort-loc__list { grid-area: list; }
+.fort-loc__dir { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent2); white-space: nowrap; }
+.fort-loc__dir:hover { color: var(--text-bright); }
+.fort-loc__meta { display: block; font-size: 14px; line-height: 1.4; color: var(--text-dim); }
+.fort-loc__next { display: block; margin-top: 3px; font-family: var(--mono); font-size: 11px; line-height: 1.6; letter-spacing: 0.02em; color: var(--text-mute); }
+.fort-loc__foot { margin-top: 28px; font-size: 14px; }
+.fort-sch__short { display: none; }
+
+/* Day tabs (links) — today has a dot under it; days nothing meets are dimmed. Then the kinds. */
+.fort-sch__days { flex-basis: 100%; }
+.fort-sch__days .fort-st-seg__opt { position: relative; }
+.fort-sch__days .fort-st-seg__opt.is-none:not(.is-current) { color: color-mix(in srgb, var(--text-mute) 55%, transparent); }
+.fort-sch__days .fort-st-seg__opt.is-today::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent2); }
+
+/* The day's heading; Any day has one per weekday. */
+.fort-sch__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 4px; padding: 0 0 8px; border-bottom: 2px solid var(--accent2); font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: 0.03em; color: var(--text-bright); }
+.fort-sch__count { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.fort-sch__when { margin-left: 8px; font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent2); vertical-align: 2px; }
+.fort-sch__group[hidden] { display: none; }
+.fort-sch__group-head { margin: 22px 0 0; padding: 0 0 6px; border-bottom: 1px solid var(--line-2); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); }
+.fort-sch__group:first-of-type .fort-sch__group-head { margin-top: 10px; }
+.fort-sch__empty { padding: 22px 0; color: var(--text-dim); }
+.fort-sch__empty p { margin: 0 0 12px; }
+.fort-sch__jump { display: inline-block; padding: 9px 13px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber-bright); border: 1px solid var(--amber); }
+.fort-sch__jump:hover { background: color-mix(in srgb, var(--amber) 10%, transparent); }
+.fort-sch__filtered { margin: 0; padding: 16px 0; }
+
+/* A row: time · AO · Q and a chevron, a note ("Starts …") under the name; open, the details. */
+.fort-sch__row { border-bottom: 1px solid var(--line); }
+.fort-sch__row[hidden] { display: none; }
+.fort-sch__row > summary { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto 14px; grid-template-areas: "t ao q c" ". note note note"; gap: 0 12px; align-items: baseline; padding: 10px 0; list-style: none; cursor: pointer; }
+.fort-sch__row > summary::-webkit-details-marker { display: none; }
+.fort-sch__time { grid-area: t; font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--accent2); }
+.fort-sch__row.is-other .fort-sch__time { color: var(--text-mute); }
+.fort-sch__ao { grid-area: ao; font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: 0.02em; color: var(--text-bright); }
+.fort-sch__ao .fort-tag { margin-left: 4px; vertical-align: 2px; }
+.fort-sch__q { grid-area: q; color: var(--text-dim); font-size: 15px; text-align: right; }
+.fort-sch__q.is-open { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mute); }
+.fort-sch__chev { grid-area: c; align-self: center; width: 8px; height: 8px; border-right: 1.5px solid var(--text-mute); border-bottom: 1.5px solid var(--text-mute); transform: rotate(45deg) translate(-2px, -2px); transition: transform 0.15s; }
+.fort-sch__note { grid-area: note; margin-top: 2px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--accent2); }
+.fort-sch__row > summary:hover .fort-sch__ao { color: var(--amber-bright); }
+.fort-sch__row > summary:hover .fort-sch__chev { border-color: var(--amber-bright); }
+.fort-sch__row > summary:focus-visible { outline-offset: -2px; }
+.fort-sch__row[open] { margin: 0 -14px; padding: 0 14px; background: var(--panel); box-shadow: inset 2px 0 0 var(--amber); }
+.fort-sch__row[open] .fort-sch__chev { transform: rotate(225deg) translate(-2px, -2px); border-color: var(--amber-bright); }
+.fort-sch__more { display: flex; flex-direction: column; gap: 3px; padding: 0 0 14px 58px; }
+.fort-sch__more p { margin: 0; }
+.fort-sch__place { font-family: var(--display); font-size: 16px; font-weight: 600; letter-spacing: 0.02em; color: var(--text); }
+.fort-sch__dist { margin-left: 8px; font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--accent2); }
+.fort-sch__dist:empty { display: none; }
+.fort-sch__links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 6px !important; }
+
+/* Hidden but read out (e.g. "Q" before a name). */
+.fort-vh, .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The map: darkened tiles, pins as start-time tags ("0515 +2" = three AOs here). */
+.fort-loc__map.leaflet-container { font-family: var(--body); background: var(--panel); }
+.fort-map-tiles { filter: var(--map-tiles); }
+.fort-pin__tag { position: absolute; left: 0; bottom: 7px; transform: translateX(-50%); display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 7px 3px; font-family: var(--mono); font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: var(--amber-bright); background: var(--bg); border: 1px solid var(--amber); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+.fort-pin__tag::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--amber); border-top-width: 6px; }
+.fort-pin__more { font-size: 11px; font-weight: 400; color: var(--text-dim); }
+.fort-pin.is-other .fort-pin__tag { color: var(--accent2); border-color: var(--accent2); }
+.fort-pin.is-other .fort-pin__tag::after { border-top-color: var(--accent2); }
+.fort-pin:hover .fort-pin__tag { background: var(--panel-2); }
+.fort-pin.is-selected .fort-pin__tag { color: var(--on-accent); background: var(--amber); }
+.fort-pin.is-selected.is-other .fort-pin__tag { background: var(--accent2); }
+.fort-pin.is-selected .fort-pin__more { color: inherit; opacity: 0.7; }
+/* Zoomed out, dots (the selected pin stays a tag). */
+.fort-loc__map:not(.is-far) .fort-pin__dot, .fort-pin.is-selected .fort-pin__dot, .fort-loc__map.is-far .fort-pin:not(.is-selected) .fort-pin__tag { display: none; }
+.fort-pin__dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: 12px; height: 12px; font-family: var(--mono); font-size: 9px; font-weight: 700; line-height: 1; color: var(--on-accent); background: var(--amber); border: 2px solid var(--bg); border-radius: 50%; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+.fort-pin__dot:not(:empty) { width: 18px; height: 18px; }
+.fort-pin.is-other .fort-pin__dot { background: var(--accent2); }
+.fort-pin:hover .fort-pin__dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 45%, transparent); }
+.fort-pin:focus-visible { outline: none; }
+.fort-pin:focus-visible .fort-pin__dot { outline: 2px solid var(--amber-bright); outline-offset: 2px; }
+.fort-pin:focus-visible .fort-pin__tag { outline: 2px solid var(--amber-bright); outline-offset: 2px; }
+.fort-me { fill: var(--accent2); fill-opacity: 1; stroke: var(--bg); filter: drop-shadow(0 0 6px var(--accent2)); }
+.fort-loc__map .leaflet-bar { border: 1px solid var(--line-2); border-radius: 0; box-shadow: none; }
+.fort-loc__map .leaflet-bar a { color: var(--text-bright); background: var(--panel-2); border-bottom-color: var(--line-2); border-radius: 0; }
+.fort-loc__map .leaflet-bar a:hover { background: var(--line-2); }
+.fort-loc__map .leaflet-control-attribution { font-family: var(--mono); font-size: 10px; color: var(--text-mute); background: color-mix(in srgb, var(--bg) 80%, transparent); }
+.fort-loc__map .leaflet-control-attribution a { color: var(--text-dim); }
+.fort-loc__map .leaflet-popup-content-wrapper, .fort-loc__map .leaflet-popup-tip { color: var(--text); background: var(--panel-2); border-radius: 0; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
+.fort-loc__map .leaflet-popup-content { margin: 14px 16px 12px; font-size: 14px; line-height: 1.4; }
+.fort-loc__map a.leaflet-popup-close-button { color: var(--text-mute); }
+.fort-pop__venue { margin: 0 0 8px; padding-right: 14px; font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: 0.03em; color: var(--text-bright); }
+.fort-pop__list { margin: 0; padding: 0; list-style: none; }
+.fort-pop__list li { padding: 2px 0; color: var(--text-bright); }
+.fort-pop__when { margin-right: 4px; font-family: var(--mono); font-size: 11px; color: var(--accent2); }
+.fort-pop__links { display: flex; gap: 18px; margin: 10px 0 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.fort-loc__map .fort-pop__links a { color: var(--accent2); }
+@media (min-width: 901px) { .fort-pop__details { display: none; } }
+@media (max-width: 900px) {
+	.fort-loc__body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "list"; }
+	.fort-loc__mapcol { position: static; margin-bottom: 14px; }
+	.fort-loc__map { height: 34vh; min-height: 220px; max-height: 300px; }
+	.fort-loc__near { margin-left: 0; }
+}
+@media (max-width: 720px) {
+	.fort-loc__mapcol { margin-left: -16px; margin-right: -16px; }
+	.fort-loc__bar { gap: 8px 12px; }
+	.fort-loc__bar .fort-st-seg { gap: 2px 15px; }
+	.fort-loc__long { display: none; }
+	.fort-sch__short { display: inline; }
+	/* Any day and the seven days in one strip; Near me shares the kinds' row. */
+	.fort-loc__bar .fort-sch__days { display: grid; grid-template-columns: 1.5fr repeat(7, minmax(0, 1fr)); gap: 0; margin: 0 -4px; }
+	.fort-sch__days .fort-st-seg__opt { display: flex; justify-content: center; padding: 8px 0 7px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+	.fort-sch__days .fort-st-seg__opt.is-today::after { bottom: -3px; }
+	.fort-sch__kinds { flex: 1 1 auto; }
+	.fort-loc__bar .fort-loc__near { padding: 7px 10px; }
+	.fort-sch__row > summary { grid-template-columns: 42px minmax(0, 1fr) auto 12px; gap: 0 10px; }
+	.fort-sch__more { padding-left: 52px; }
+	.fort-sch__row[open] { margin: 0 -16px; padding: 0 16px; }
+	.fort-sch__q { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.fort-loc__near.is-busy .fort-loc__near-dot { animation: none; }
+	.fort-sch__chev { transition: none; }
+}
+
+/* Backblasts page and single backblast */
+.fort-bbs .fort-wrap { max-width: 1200px; }
+
+/* Stats pages (fort-stats.php, inc/stats.php) */
+.fort-st__head { margin-bottom: 4px; }
+.fort-st .fort-section__head .fort-h3 { font-size: 22px; }
+.fort-st-block { margin-bottom: 56px; min-width: 0; }
+.fort-st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+.fort-st__name { color: var(--text-bright); }
+.fort-st__name:hover { color: var(--amber-bright); }
+
+/* Tabs: the header nav's mono caps, an amber rule under the current one. */
+.fort-st-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 24px; margin: 0 0 32px; border-bottom: 1px solid var(--line-2); }
+.fort-st-tabs__list { display: flex; gap: 0 28px; overflow-x: auto; scrollbar-width: none; }
+.fort-st-tab { position: relative; padding: 16px 0 13px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; }
+.fort-st-tab:hover { color: var(--text-bright); }
+.fort-st-tab.is-current { color: var(--text-bright); }
+.fort-st-tab.is-current::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--amber); }
+.fort-st-tabs__synced { padding-bottom: 13px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--text-mute); white-space: nowrap; }
+
+/* Toolbar: options as text (current one underlined), search and month at one height. */
+.fort-st-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; margin: 0 0 28px; }
+.fort-st-seg { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.fort-st-seg__opt { padding: 6px 0 5px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--text-mute); border-bottom: 1px solid transparent; }
+.fort-st-seg__opt:hover { color: var(--text-bright); }
+.fort-st-seg__opt.is-current { color: var(--amber-bright); border-bottom-color: var(--amber); }
+.fort-st-find { display: flex; gap: 10px; margin-left: auto; flex: 0 1 440px; min-width: 0; }
+.fort-st-find input, .fort-st-find select { height: 40px; padding: 0 12px; font: inherit; font-size: 15px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 0; color: var(--text-bright); min-width: 0; }
+.fort-st-find input { flex: 1 1 180px; }
+.fort-st-find input::placeholder { color: var(--text-mute); }
+.fort-st-find select { flex: 0 0 auto; max-width: 100%; }
+.fort-st-find input:hover, .fort-st-find select:hover { border-color: var(--text-mute); }
+
+/* The podium: the top three of the board, in the homepage's big date-number style. */
+.fort-st-podium { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--panel); border-top: 2px solid var(--amber); }
+.fort-st-podium__spot { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 26px 28px 24px; border-left: 1px solid var(--line-2); }
+.fort-st-podium__spot:first-child { border-left: 0; }
+.fort-st-podium__rank { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
+.fort-st-podium__num { font-family: var(--display); font-size: 64px; font-weight: 700; line-height: 1; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.fort-st-podium__spot--1 .fort-st-podium__num { color: var(--amber-bright); }
+.fort-st-podium__num small { margin-left: 8px; font-size: 14px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); }
+.fort-st-podium__name { margin-top: 10px; font-family: var(--display); font-size: 24px; font-weight: 600; color: var(--text-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fort-st-podium__name:hover { color: var(--amber-bright); }
+.fort-st-podium__meta { font-family: var(--mono); font-size: 12px; color: var(--text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tables */
+.fort-st-table-wrap { overflow-x: auto; }
+.fort-st-table { width: 100%; border-collapse: collapse; }
+.fort-st-table th { padding: 12px 14px; text-align: left; font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.fort-st-table th a { color: inherit; }
+.fort-st-table th a:hover, .fort-st-table th a.is-sorted { color: var(--amber-bright); }
+.fort-st-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.fort-st-table tbody tr:hover td { background: var(--panel); }
+.fort-st-table tbody th { padding: 10px 14px; font-size: 11px; border-bottom: 1px solid var(--line); color: var(--text-mute); }
+.fort-st-table--compact td { padding: 9px 12px; }
+.fort-st-num { text-align: right !important; font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-dim); white-space: nowrap; }
+.fort-st-num.is-key { color: var(--text-bright); }
+.fort-st-table--compact .fort-st-num { color: var(--text); }
+.fort-st-table .fort-st-rank { width: 44px; font-size: 12px; color: var(--text-mute); }
+.fort-st-who { min-width: 160px; }
+.fort-st-who .fort-st__name { font-size: 17px; }
+.fort-st-ao, .fort-st-ao a { color: var(--text-dim); font-size: 15px; }
+.fort-st-ao a:hover { color: var(--amber-bright); }
+.fort-st-foot { margin: 18px 0 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--text-mute); }
+/* The Yeti Challenge: the two awards, then the board */
+.fort-yeti-awards { list-style: none; margin: 0 0 52px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.fort-yeti-award { display: flex; flex-direction: column; gap: 8px; padding: 24px 26px 26px; background: var(--panel); border-top: 3px solid var(--amber); }
+.fort-yeti-award--winter { border-top-color: var(--accent2); }
+.fort-yeti-award__label { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: 0.03em; line-height: 1.05; text-transform: uppercase; color: var(--amber-bright); }
+.fort-yeti-award--winter .fort-yeti-award__label { color: var(--accent2); }
+.fort-yeti-award__needs { font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; color: var(--text-bright); }
+.fort-yeti-award__count { margin-top: 6px; font-size: 16px; color: var(--text-dim); }
+.fort-yeti-award__count strong { font-family: var(--display); font-size: 26px; font-weight: 700; color: var(--text-bright); }
+.fort-yeti-board tr.is-beast td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+.fort-yeti-board tr.is-winter td:first-child { box-shadow: inset 3px 0 0 var(--accent2); }
+.fort-yeti-badge { display: inline-block; padding: 4px 9px 3px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.fort-yeti-badge--beast { background: var(--amber); color: var(--on-accent); }
+.fort-yeti-badge--winter { border: 1px solid var(--accent2); color: var(--accent2); padding: 3px 8px 2px; }
+.fort-yeti-short { display: none; text-decoration: none; }
+.fort-st-pager { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 28px 0 8px; }
+
+/* Bars, sparklines */
+.fort-st-bar { display: inline-block; flex: 1 1 auto; height: 3px; background: var(--line-2); vertical-align: middle; min-width: 40px; }
+.fort-st-bar > span { display: block; height: 100%; background: color-mix(in srgb, var(--accent2) 75%, transparent); }
+.fort-st-bar--amber > span { background: var(--amber); }
+.fort-st-spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 22px; width: 96px; vertical-align: middle; }
+.fort-st-spark i { flex: 1; background: color-mix(in srgb, var(--accent2) 45%, transparent); }
+.fort-st-spark i:last-child { background: var(--accent2); }
+
+/* Column charts: muted bars, the latest period in amber, a baseline. */
+.fort-st-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; height: 200px; align-items: end;
+	background: linear-gradient(var(--line-2), var(--line-2)) left bottom 24px / 100% 1px no-repeat; }
+.fort-st-col { display: grid; grid-template-rows: auto minmax(0, 1fr) 24px; height: 100%; text-align: center; min-width: 0; }
+.fort-st-col__v { align-self: end; margin-bottom: 6px; font-family: var(--mono); font-size: 11px; color: var(--text-mute); }
+.fort-st-col__bar { align-self: end; justify-self: center; width: 58%; min-height: 2px; background: color-mix(in srgb, var(--accent2) 38%, transparent); transition: background-color .15s; }
+.fort-st-col:hover .fort-st-col__bar { background: color-mix(in srgb, var(--accent2) 70%, transparent); }
+.fort-st-col:hover .fort-st-col__v { color: var(--text-bright); }
+.fort-st-col.is-now .fort-st-col__bar { background: color-mix(in srgb, var(--amber) 14%, transparent); box-shadow: inset 0 0 0 1px var(--amber); }
+.fort-st-col.is-now .fort-st-col__l { color: var(--amber-bright); }
+.fort-st-col.is-now .fort-st-col__l::after { content: ' so far'; text-transform: none; letter-spacing: 0; }
+.fort-st-col.is-now .fort-st-col__v { color: var(--amber-bright); }
+.fort-st-cols--amber .fort-st-col__bar { background: color-mix(in srgb, var(--amber) 38%, transparent); }
+.fort-st-cols--amber .fort-st-col:hover .fort-st-col__bar { background: color-mix(in srgb, var(--amber) 70%, transparent); }
+.fort-st-cols--amber .fort-st-col.is-now .fort-st-col__bar { background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.fort-st-col__l { align-self: start; padding-top: 7px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-mute); white-space: nowrap; overflow: visible; }
+.fort-st-cols--compact { height: 150px; }
+.fort-st-cols--compact .fort-st-col__bar { width: 66%; }
+.fort-st-cols--compact .fort-st-col__v { margin: 0; }
+
+/* Big numbers, in a panel like the homepage's "Last week" box. */
+.fort-st-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 24px 28px; margin: 0 0 52px; padding: 26px 28px; background: var(--panel); border-top: 2px solid var(--accent2); }
+.fort-st-numbers > div { display: flex; flex-direction: column; gap: 8px; }
+.fort-st-numbers .fort-stat__num { font-size: 44px; }
+
+/* Ranked lists */
+.fort-st-ranked { list-style: none; margin: 0; padding: 0; }
+.fort-st-ranked li { display: grid; grid-template-columns: 26px minmax(0, 1.3fr) minmax(48px, 1fr) minmax(64px, auto); grid-template-areas: "n name bar v" ". x x x"; align-items: center; gap: 2px 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.fort-st-ranked__n { grid-area: n; font-family: var(--mono); font-size: 11px; color: var(--text-mute); }
+.fort-st-ranked__name { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-bright); }
+.fort-st-ranked__name a { color: var(--text-bright); }
+.fort-st-ranked__name a:hover { color: var(--amber-bright); }
+.fort-st-ranked .fort-st-bar { grid-area: bar; }
+.fort-st-ranked__v { grid-area: v; font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-bright); text-align: right; white-space: nowrap; }
+.fort-st-ranked__v small { margin-left: 2px; color: var(--text-mute); font-size: 11px; }
+.fort-st-ranked__x { grid-area: x; font-family: var(--mono); font-size: 11px; color: var(--text-mute); }
+.fort-st-ranked li:first-child .fort-st-ranked__v { color: var(--amber-bright); }
+
+/* One PAX / one AO */
+.fort-st-callout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 22px 0; padding: 16px 18px; background: var(--panel); border-left: 2px solid var(--amber); }
+.fort-st-callout .fort-label { flex-basis: 100%; }
+.fort-st-ranks { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
+.fort-st-ranks li { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--bg); }
+.fort-st-ranks__n { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1; color: var(--text-bright); }
+.fort-st-club { font-family: var(--display); font-size: 22px; font-weight: 600; color: var(--amber-bright); }
+
+@media (max-width: 860px) {
+	.fort-st-grid { grid-template-columns: minmax(0, 1fr); }
+	.fort-st-podium { grid-template-columns: minmax(0, 1fr); }
+	.fort-st-podium__spot { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "rank rank" "num name" "num meta"; column-gap: 18px; padding: 18px 20px; border-left: 0; border-top: 1px solid var(--line-2); }
+	.fort-st-podium__spot:first-child { border-top: 0; }
+	.fort-st-podium__rank { grid-area: rank; margin-bottom: 6px; }
+	.fort-st-podium__num { grid-area: num; font-size: 44px; align-self: center; }
+	.fort-st-podium__num small { display: block; margin: 4px 0 0; font-size: 11px; }
+	.fort-st-podium__name { grid-area: name; margin: 0; font-size: 20px; align-self: end; }
+	.fort-st-podium__meta { grid-area: meta; align-self: start; }
+}
+@media (max-width: 720px) {
+	.fort-st-wide { display: none; }
+	.fort-yeti-awards { margin-bottom: 40px; }
+	.fort-yeti-award { padding: 20px 20px 22px; }
+	.fort-yeti-award__label { font-size: 26px; }
+	.fort-yeti-short { display: inline; }
+	.fort-yeti-long { display: none; }
+	.fort-yeti-badge { padding: 3px 6px 2px; font-size: 10px; letter-spacing: 0.06em; }
+	.fort-st-table.fort-yeti-board th, .fort-st-table.fort-yeti-board td { padding-left: 6px; padding-right: 6px; }
+	.fort-st-table.fort-yeti-board .fort-st-rank { width: 26px; }
+	.fort-yeti-board .fort-st-who .fort-st__name { font-size: 15px; }
+	.fort-st-tabs__synced { display: none; }
+	.fort-st-tabs__list { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: 24px; }
+	.fort-st-find { margin-left: 0; flex: 1 1 100%; }
+	.fort-st-table th, .fort-st-table td { padding: 10px 8px; }
+	.fort-st-who { min-width: 0; }
+	.fort-st-cols { height: 170px; }
+	.fort-st-col__v { font-size: 10px; visibility: hidden; white-space: nowrap; }
+	.fort-st-col.is-now .fort-st-col__v { visibility: visible; }
+	.fort-st-col__l { font-size: 9px; letter-spacing: 0; overflow: hidden; }
+	.fort-st-col.is-now .fort-st-col__l::after { content: none; }
+	.fort-st-numbers { padding: 20px; gap: 18px; }
+	.fort-st-numbers .fort-stat__num { font-size: 34px; }
+	.fort-st-ranked li { grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-areas: "n name v" ". bar bar" ". x x"; }
+}
+.fort-bbs__filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
+.fort-bbs__filters input[type=search] { flex: 1 1 260px; min-width: 0; }
+.fort-bbs__filters input, .fort-bbs__filters select { font: inherit; font-size: 15px; padding: 10px 12px; background: var(--bg-deep); border: 1px solid var(--line-2); color: var(--text-bright); border-radius: 0; }
+.fort-bbs__filters select { flex: 0 1 auto; max-width: 100%; }
+.fort-bbs__filters .fort-btn { padding: 11px 16px; }
+.fort-bbs__count { margin: 0 0 4px; font-size: 14px; }
+.fort-bb__excerpt { font-size: 14px; line-height: 1.5; color: var(--text-dim); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.fort-pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 24px; }
+.fort-bb-pax { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--text-dim); }
+.fort-bb-body p { white-space: normal; }
+@media (max-width: 720px) {
+	.fort-bbs .fort-bb-grid { gap: 10px; margin-top: 16px; }
+	.fort-bbs .fort-bb { padding: 14px 16px; gap: 6px; }
+	.fort-bbs .fort-bb__title { font-size: 19px; }
+	.fort-bbs .fort-bb__excerpt { -webkit-line-clamp: 2; }
+}
+
+/* Submit: edit mode and the private edit link */
+.fort-field__label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); }
+.fort-fixed { margin: 0; color: var(--text-bright); }
+.fort-hint { margin: 4px 0 0; font-size: 14px; }
+.fort-time-note { margin: -6px 0 18px; }
+.fort-hint--warn { color: #f0c1ad; }
+.fort-current-flyer { max-width: 160px; max-height: 200px; width: auto; border: 1px solid var(--line-2); }
+.fort-check { display: flex; gap: 8px; align-items: center; font-family: var(--body); font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
+.fort-check input { width: auto; }
+.fort-editlink { display: flex; flex-direction: column; gap: 8px; border-color: var(--accent2); }
+.fort-editlink__row { display: flex; gap: 8px; }
+.fort-editlink__row input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; padding: 10px 12px; background: var(--bg-deep); border: 1px solid var(--line-2); color: var(--text-bright); }
+.fort-editlink__row .fort-btn { padding: 10px 14px; }
+
+/* Submit: preview before sending */
+.fort-preview { margin-top: 8px; }
+.fort-preview__banner { margin: 0 0 24px; padding: 14px 16px; border: 1px solid var(--accent2); border-left-width: 4px; background: color-mix(in srgb, var(--accent2) 10%, var(--bg)); color: var(--text-bright); }
+.fort-preview__banner:focus { outline: none; }
+.fort-preview__page { padding: 24px 0 8px; border-top: 1px dashed var(--line-2); border-bottom: 1px dashed var(--line-2); }
+.fort-preview__page .fort-btn { cursor: default; }
+.fort-preview__actions { margin-top: 24px; }
+/* The theme gives buttons and the form a display value, which would override the hidden attribute. */
+.fort-submit [hidden] { display: none !important; }
+
+/* Submit: the description editor (WordPress's TinyMCE), in the site's colours */
+.fort-submit .wp-editor-wrap { border: 1px solid var(--line-2); }
+.fort-submit .wp-editor-wrap:focus-within { border-color: var(--amber); }
+.fort-submit .wp-editor-container { border: 0; }
+.fort-submit .wp-editor-area { background: var(--bg-deep); color: var(--text-bright); border: 0; font: inherit; font-size: 16px; padding: 12px 14px; }
+.fort-submit .mce-container, .fort-submit .mce-panel, .fort-submit .mce-toolbar-grp { background: var(--panel) !important; border-color: var(--line-2) !important; }
+.fort-submit .mce-top-part::before { box-shadow: none !important; }
+.fort-submit .mce-toolbar .mce-btn-group { padding: 4px 2px; }
+.fort-submit .mce-toolbar .mce-btn { background: transparent; border-color: transparent; box-shadow: none; }
+.fort-submit .mce-toolbar .mce-btn .mce-ico { color: var(--text); }
+.fort-submit .mce-toolbar .mce-btn:hover, .fort-submit .mce-toolbar .mce-btn:focus,
+.fort-submit .mce-toolbar .mce-btn.mce-active { background: var(--panel-2); border-color: var(--line-2); }
+.fort-submit .mce-toolbar .mce-btn.mce-active .mce-ico, .fort-submit .mce-toolbar .mce-btn:hover .mce-ico { color: var(--amber-bright); }
+.fort-submit .mce-toolbar .mce-btn.mce-disabled .mce-ico { color: var(--text-mute); }
+.fort-submit .mce-edit-area { border: 0 !important; }
+.fort-field.is-invalid .wp-editor-wrap { border-color: #d98a6a; }
+
+/* Footer */
+.fort-footer { background: var(--bg-deep); border-top: 1px solid var(--line); }
+.fort-footer__cols { display: flex; flex-wrap: wrap; gap: 48px 64px; padding-top: 64px; padding-bottom: 40px; }
+.fort-footer__col { flex: 1 1 220px; display: flex; flex-direction: column; gap: 12px; }
+.fort-footer__col--wide { flex: 2 1 380px; }
+.fort-footer__col p { margin: 0; font-size: 15px; line-height: 1.7; }
+.fort-footer__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.fort-footer__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 20px; padding-bottom: 40px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--text-mute); }
+.fort-footer__base a { margin-left: 16px; }
+.fort-footer__base { align-items: center; }
+.fort-footer__sign { display: inline-flex; align-items: center; gap: 12px; }
+.fort-footer__sign .fort-mark { height: 38px; color: var(--text-dim); }
+.fort-nowrap { white-space: nowrap; }
+
+/* Phones */
+@media (max-width: 720px) {
+	body { font-size: 16px; }
+	.fort-wrap { padding-left: 16px; padding-right: 16px; }
+	/* Two rows: the brand with Submit pinned to its right, then the links three to a row. */
+	.fort-header__inner { padding-top: 12px; padding-bottom: 6px; gap: 6px; }
+	.fort-brand { gap: 10px; font-size: 21px; }
+	.fort-brand .fort-mark { height: 42px; }
+	.fort-nav { width: 100%; }
+	.fort-nav__list { width: 100%; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 12px; }
+	.fort-nav__list a { padding: 9px 0; }
+	/* Flex centres the label whatever padding a style gives buttons; gap stands in for the space
+	   before "an event", which flex drops. */
+	.fort-nav .fort-btn { top: 12px; right: 16px; height: 42px; display: inline-flex; align-items: center; gap: 1ch; padding: 0 12px; }
+	.fort-home { padding-top: 24px; gap: 48px; }
+	.fort-featured__media { height: 240px; max-width: none; }
+	.fort-featured__body { padding: 22px 20px 24px; }
+	.fort-featured__title { font-size: 30px; }
+	.fort-featured__date { font-size: 21px; }
+	.fort-featured__time { font-size: 17px; padding-left: 0; border-left: 0; } /* It wraps under the date here. */
+	.fort-about { gap: 28px; }
+	.fort-js .fort-about { padding: 20px 16px 64px; }
+	.fort-about__title { font-size: 30px; }
+	.fort-about__brand { gap: 16px; align-items: flex-start; }
+	.fort-mark--lg { height: 96px; }
+	.fort-aboutpg__hero { flex-direction: column; align-items: flex-start; gap: 24px; padding-bottom: 8px; }
+	.fort-mark--xl { height: 150px; }
+	.fort-aboutpg__title { font-size: 38px; }
+	.fort-aboutpg__lede { font-size: 17px; }
+	.fort-aboutpg__section { margin-top: 48px; }
+	/* Each tile one row: the figure on the left, what it counts beside it. */
+	.fort-impact { gap: 8px; }
+	.fort-impact__item { display: grid; grid-template-columns: 100px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 16px 16px 18px; border-top: 0; border-left: 3px solid var(--amber); }
+	.fort-impact__fig { grid-row: span 2; font-size: 44px; line-height: 0.9; }
+	.fort-impact__label { font-size: 19px; }
+	.fort-impact__text { margin-top: 0; font-size: 16px; }
+	.fort-about__intro p { font-size: 16px; }
+	.fort-fs__tile { grid-template-columns: 52px minmax(0, 1fr); padding: 14px 16px; column-gap: 12px; }
+	.fort-fs__name { font-size: 19px; }
+	.fort-columns, .fort-columns__main { gap: 48px; }
+	.fort-h2 { font-size: 26px; }
+
+	/* Bands run edge to edge; the stacked sidebar's stats get one too, so the page keeps alternating. */
+	.fort-band, .fort-band--phone { --band: color-mix(in srgb, var(--accent2) 7%, var(--panel)); background: var(--band); margin-left: -16px; margin-right: -16px; padding: 32px 16px 36px; }
+	.fort-columns__side { gap: 48px; }
+
+	/* "This week": each day gets a date strip across the top, then its entries full width. */
+	.fort-day { display: block; padding: 0 0 8px; border-bottom: 0; }
+	.fort-day__date { flex-direction: row; align-items: baseline; gap: 10px; margin: 24px 0 4px; padding: 8px 12px; background: var(--panel); border-left: 3px solid var(--amber); }
+	.fort-day__num { font-size: 26px; order: 2; }
+	.fort-day__dow { order: 1; font-size: 12px; color: var(--text-dim); }
+	.fort-day__mon { display: inline; order: 3; }
+	.fort-day__entries { gap: 0; }
+	.fort-week-entry { flex-wrap: nowrap; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+	.fort-day__entries .fort-week-entry:last-child { border-bottom: 0; }
+	.fort-week-entry__body { flex: 1 1 auto; gap: 6px; }
+	.fort-entry-title { font-size: 20px; }
+	.fort-summary { font-size: 16px; line-height: 1.55; }
+	/* Flyer beside the text instead of alone underneath it. */
+	.fort-thumb { flex: 0 0 84px; padding-top: 22px; }
+	.fort-thumb img { width: 84px; max-height: 120px; }
+	.fort-entry__title { font-size: 32px; }
+	.fort-entry__dek { font-size: 18px; }
+	.fort-prose { font-size: 17px; }
+}
+/* Narrow phones: the header's button reads just "Submit" (screen readers still hear "an event"). */
+@media (max-width: 400px) {
+	.fort-btn__more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+.fort-st-note { margin: -14px 0 26px; font-size: 15px; color: var(--text-dim); }
+
+/* ── The Volt look ─────────────────────────────────────────────────────────────
+   Generated from style 5 (Volt) in assets/style-builder.js: readable sizes (18px body, 13px labels),
+   tracked mono labels, lime buttons and badges, square corners, hairline rules over the section
+   heads and matte flyers. The colours are the :root tokens at the top of this file.
+   :root:not([data-fort-style]) lets the style previews (FORT_STYLE_PREVIEW) still show the other
+   styles as they are; it also keeps these rules ahead of the theme's own, as in the preview. */
+:root:not([data-fort-style]) .fort-header{border-bottom:1px solid #38414a;}
+:root:not([data-fort-style]) .fort-footer{background:rgba(0,0,0,0.2);border-top-color:#38414a;}
+:root:not([data-fort-style]) .fort-trend rect{fill:rgba(255,255,255,0.14);}
+:root:not([data-fort-style]) body{font-size:18px;}
+:root:not([data-fort-style]) .fort-label,
+:root:not([data-fort-style]) .fort-meta,
+:root:not([data-fort-style]) .fort-mono-dim,
+:root:not([data-fort-style]) .fort-when,
+:root:not([data-fort-style]) .fort-day__dow,
+:root:not([data-fort-style]) .fort-kicker{font-size:13px;}
+:root:not([data-fort-style]) .fort-more,
+:root:not([data-fort-style]) .fort-nav__list a,
+:root:not([data-fort-style]) .fort-btn{font-size:14px;}
+:root:not([data-fort-style]) .fort-tag,
+:root:not([data-fort-style]) .fort-badge,
+:root:not([data-fort-style]).fort-js .fort-about__hide{font-size:12px;}
+:root:not([data-fort-style]) .fort-kicker,
+:root:not([data-fort-style]) .fort-label,
+:root:not([data-fort-style]) .fort-meta,
+:root:not([data-fort-style]) .fort-when,
+:root:not([data-fort-style]) .fort-mono-dim,
+:root:not([data-fort-style]) .fort-day__dow{color:#8f99a2;}
+:root:not([data-fort-style]) .fort-kicker{color:#c6f432;}
+:root:not([data-fort-style]) .fort-nav__list a{letter-spacing:0.08em;}
+:root:not([data-fort-style]) .fort-btn{letter-spacing:0.12em;font-weight:500;}
+:root:not([data-fort-style]) .fort-btn{background:#c6f432;border-color:#c6f432;color:#12160a;}
+:root:not([data-fort-style]) .fort-btn:hover{background:#d8ff55;border-color:#d8ff55;color:#12160a;}
+:root:not([data-fort-style]) .fort-btn--outline,
+:root:not([data-fort-style]) .fort-nav .fort-btn{background:transparent;color:#d8ff55;border-color:#c6f432;}
+:root:not([data-fort-style]) .fort-btn--outline:hover,
+:root:not([data-fort-style]) .fort-nav .fort-btn:hover{background:rgba(255,255,255,0.08);color:#d8ff55;}
+:root:not([data-fort-style]) .fort-tag{color:#aab3bb !important;border-color:#38414a !important;}
+:root:not([data-fort-style]) .fort-badge{background:#c6f432;color:#12160a;}
+:root:not([data-fort-style]) .fort-brand .fort-amber{color:#d8ff55;}
+:root:not([data-fort-style]) .fort-more,
+:root:not([data-fort-style]) a.fort-more{color:#d8ff55;}
+:root:not([data-fort-style]) .fort-more:hover,
+:root:not([data-fort-style]) a.fort-more:hover{color:#e4ff88;}
+:root:not([data-fort-style]) .fort-day__num,
+:root:not([data-fort-style]) .fort-featured__date{color:#d8ff55;}
+:root:not([data-fort-style]) .fort-coming__num{color:#9fe8ff;}
+:root:not([data-fort-style]) .fort-chip.is-current{color:#0d0e10;}
+:root:not([data-fort-style]) .fort-pagination .current,
+:root:not([data-fort-style]) .fort-skip{color:#0d0e10;}
+:root:not([data-fort-style]) .fort-principles__head{color:#9fe8ff;}
+:root:not([data-fort-style]) .fort-principles__list li::before{color:#9fe8ff;}
+:root:not([data-fort-style]) .fort-featured,
+:root:not([data-fort-style]) .fort-panel,
+:root:not([data-fort-style]) .fort-card,
+:root:not([data-fort-style]) .fort-bb,
+:root:not([data-fort-style]) .fort-fs__tile,
+:root:not([data-fort-style]) .fort-about__fng,
+:root:not([data-fort-style]) .fort-notice,
+:root:not([data-fort-style]) .fort-band{border-radius:0px;overflow:hidden;}
+:root:not([data-fort-style]) .fort-about,
+:root:not([data-fort-style]).fort-js .fort-about{border-radius:0px;}
+:root:not([data-fort-style]) .fort-btn,
+:root:not([data-fort-style]) .fort-btn--outline,
+:root:not([data-fort-style]) .fort-nav .fort-btn,
+:root:not([data-fort-style]).fort-js .fort-about__hide{border-radius:0px;}
+:root:not([data-fort-style]) .fort-tag,
+:root:not([data-fort-style]) .fort-badge{border-radius:0px;}
+:root:not([data-fort-style]) .fort-about-bar{border-radius:0px;}
+:root:not([data-fort-style]) .fort-thumb img,
+:root:not([data-fort-style]) .fort-entry__hero img,
+:root:not([data-fort-style]) .fort-featured__media img{border-radius:0px;}
+:root:not([data-fort-style]) .fort-section__head,
+:root:not([data-fort-style]) .fort-side-section__head{border-bottom:0;border-top:1px solid #f6f9fb;padding-top:12px;}
+:root:not([data-fort-style]) .fort-day,
+:root:not([data-fort-style]) .fort-coming{border-bottom-color:#262c31;}
+:root:not([data-fort-style]) .fort-featured{background:rgba(255,255,255,0.035);border:0;}
+:root:not([data-fort-style]) .fort-fs__tile{background:rgba(255,255,255,0.035);border:0;}
+:root:not([data-fort-style]) .fort-about__fng{background:rgba(255,255,255,0.035);border-left:3px solid #c6f432;}
+:root:not([data-fort-style]) .fort-about{background:transparent;}
+:root:not([data-fort-style]).fort-js .fort-about{background:transparent;border:1px solid color-mix(in srgb, #c6f432 55%, transparent);}
+:root:not([data-fort-style]) .fort-about-bar{background:rgba(255,255,255,0.035);border:1px solid #38414a;}
+:root:not([data-fort-style]) .fort-featured__media{background:rgba(0,0,0,0.12);}
+:root:not([data-fort-style]) .fort-featured__media img,
+:root:not([data-fort-style]) .fort-thumb img{filter:saturate(0.88) brightness(0.97);outline:1px solid rgba(255,255,255,0.12);outline-offset:-1px;}
+
+/* Don't miss: its date line in the second accent (after the Volt block, which colours .fort-when). */
+.fort-dm .fort-when.fort-dm__when { color: var(--accent2); }
+
+/* Featured: the second accent's edge, so it stays stronger than Don't miss (after the Volt block, which sets its border). */
+:root:not([data-fort-style]) .fort-featured { border-left: 3px solid var(--accent2); }

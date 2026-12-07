@@ -15,9 +15,13 @@ import multer from 'multer';
 import juice from 'juice';
 import * as cheerio from 'cheerio';
 import { importFngs } from './scripts/import-fngs.mjs';
-import { generateNewsletter } from './scripts/generate-newsletter.mjs';
+import { generateNewsletter, generateAgendaNewsletter, getFngStats, getWeeklyFngs, getStaticSections } from './scripts/generate-newsletter.mjs';
+import { registerPublicRoutes } from './lib/public-api.js';
 import { sanitizeHtml } from './lib/sanitize-html.js';
 import { rateLimit } from './lib/rate-limit.js';
+import { migrateEntries, getEntry, setOccurrences, uniqueSlug, legacyToOccurrence } from './lib/entries.js';
+import { registerEntryRoutes } from './lib/entries-routes.js';
+import { notifySubmission } from './lib/slack.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,7 +46,18 @@ if (!ADMIN_PASSWORD) {
 // belong in /uploads (the editor inserts them as URLs), so 1mb is generous headroom for rich
 // text while still bounding what an unauthenticated endpoint can buffer.
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+// Uploaded files are untrusted: never let a browser sniff one into HTML, and sandbox anything
+// that is served as a document anyway (covers files uploaded before the extension fix below).
+// Set here because this handler, not the /uploads one further down, is what serves them.
+const UPLOADS_ROOT = path.join(__dirname, 'public', 'uploads') + path.sep;
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.startsWith(UPLOADS_ROOT)) {
+      res.set('X-Content-Type-Options', 'nosniff');
+      res.set('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+    }
+  },
+}));
 app.use((req, _res, next) => {
   req.cookies = Object.fromEntries(
     (req.headers.cookie || '').split(';').flatMap(part => {
@@ -297,6 +312,9 @@ if (sqlite.prepare('SELECT COUNT(*) as c FROM helpful_links').get().c === 0) {
   `);
 }
 
+// Approval status, slugs, multi-date occurrences, tags and region settings (all additive).
+migrateEntries(sqlite);
+
 function logAudit(submissionId, action, title, detail = null) {
   sqlite.prepare(
     `INSERT INTO audit_log (submission_id, action, submission_title, detail) VALUES (?, ?, ?, ?)`
@@ -305,11 +323,15 @@ function logAudit(submissionId, action, title, detail = null) {
 
 // Image upload
 const uploadDir = path.join(__dirname, 'public', 'uploads');
+// The extension comes from the (allow-listed) declared type, never from the uploaded filename:
+// otherwise "x.html" sent as image/png would be stored as .html and served as a page on this
+// origin — stored XSS against anyone logged in to the admin.
+const UPLOAD_EXT = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/gif': '.gif', 'image/webp': '.webp' };
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const name = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext;
+    const ext = UPLOAD_EXT[String(file.mimetype).toLowerCase()] || '.bin';
+    const name = Date.now() + '-' + randomBytes(6).toString('hex') + ext;
     cb(null, name);
   },
 });
@@ -327,7 +349,7 @@ const upload = multer({
   },
 });
 
-app.use('/uploads', express.static(uploadDir));
+app.use('/uploads', express.static(uploadDir));  // see the setHeaders hardening on the public static handler above
 
 // Rate limiters for the public, unauthenticated endpoints. Windows are generous enough
 // for a person composing a submission (a few uploads + snippet generations) but cap
@@ -647,6 +669,12 @@ app.post('/api/newsletter/generate', requireAuth, async (req, res) => {
     const proto = req.get('x-forwarded-proto') || req.protocol;
     const host = req.get('x-forwarded-host') || req.get('host');
     const derivedBaseUrl = process.env.BASE_URL || `${proto}://${host}`;
+    // The agenda layout renders to its own file so previewing it never replaces the classic
+    // newsletter-dark.html that the campaign button sends.
+    if ((req.body?.layout || process.env.NEWSLETTER_LAYOUT) === 'agenda') {
+      generateAgendaNewsletter({ dbPath: DB_PATH, outputPath: path.join(__dirname, 'newsletter-agenda.html'), baseUrl: derivedBaseUrl });
+      return res.json({ success: true, url: '/newsletter-email-preview?layout=agenda' });
+    }
     generateNewsletter({ dbPath: DB_PATH, outputPath, baseUrl: derivedBaseUrl });
     console.log('Newsletter generated successfully');
     res.json({ success: true, url: '/newsletter-email-preview' });
@@ -817,53 +845,68 @@ app.post('/api/generate-snippet', snippetLimiter, requireSameOrigin, async (req,
   }
 });
 
+/**
+ * Creates a pending submission from a public form body (this app's form or the WordPress
+ * theme's, via /api/public/submissions). Returns { status, body } for the HTTP response.
+ */
+async function createSubmission(reqBody, origin = 'submission') {
+  // Anonymous input: cap every plain-text field so one request can't stuff the queue, the
+  // Slack message or the admin with megabytes of text (the JSON body limit is 1mb).
+  const cap = (v, max) => (v === undefined || v === null ? v : String(v).slice(0, max));
+  const b = reqBody || {};
+  const title = cap(b.title, 200), leader = cap(b.leader, 120), start_date = cap(b.start_date, 25);
+  const start_time = cap(b.start_time, 40), end_time = cap(b.end_time, 25), location = cap(b.location, 200);
+  const link = cap(b.link, 1000), hero_image = cap(b.hero_image, 1000), video_url = cap(b.video_url, 1000);
+  const submitter_name = cap(b.submitter_name, 120), submitter_email = cap(b.submitter_email, 200), submitter_phone = cap(b.submitter_phone, 40);
+  const preblast = b.preblast;
+  // description and preblast_content are rich HTML from an unauthenticated endpoint —
+  // sanitize before storage so neither the admin editor nor the newsletter renders attacker markup.
+  const description = sanitizeHtml(reqBody?.description);
+  const preblast_content = sanitizeHtml(reqBody?.preblast_content);
+
+  if (!title || !description) {
+    return { status: 400, body: { error: 'Missing required fields: title, description' } };
+  }
+  if (preblast && !start_date) {
+    return { status: 400, body: { error: 'A start date is required for pre-blast posts.' } };
+  }
+
+  // New submissions wait for approval; the pre-blast (if requested) is posted to WordPress
+  // when an admin approves the entry, not here.
+  const [row] = await db.insert(submissions).values({
+    title,
+    leader: leader || null,
+    start_date: start_date || '',
+    start_time: start_time || null,
+    end_time: end_time || null,
+    location: location || null,
+    description,
+    link: link || null,
+    hero_image: hero_image || null,
+    video_url: video_url || null,
+    submitter_name: submitter_name || null,
+    submitter_email: submitter_email || null,
+    submitter_phone: submitter_phone || null,
+    preblast_content: (preblast && preblast_content) ? preblast_content : null,
+    status: 'pending',
+    preblast_requested: (preblast && preblast_content) ? 1 : 0,
+    origin,
+    slug: uniqueSlug(sqlite, title),
+  }).returning();
+
+  const occ = legacyToOccurrence(row.start_date, row.start_time, row.end_time);
+  if (occ) setOccurrences(sqlite, row.id, [occ]);
+
+  logAudit(row.id, 'created', row.title, { section: null, origin });
+  notifySubmission(getEntry(sqlite, row.id));  // never throws; dry-run unless Slack is configured
+  return { status: 201, body: row };
+}
+
 // POST /api/submissions — Create new submission
 app.post('/api/submissions', submitLimiter, requireSameOrigin, async (req, res) => {
   try {
-    const { title, leader, start_date, start_time, end_time, location, link, hero_image, video_url, submitter_name, submitter_email, submitter_phone, preblast } = req.body;
-    // description and preblast_content are rich HTML from an unauthenticated endpoint —
-    // sanitize before storage so neither the admin editor nor the newsletter renders attacker markup.
-    const description = sanitizeHtml(req.body.description);
-    const preblast_content = sanitizeHtml(req.body.preblast_content);
-
-    if (!title || !description) {
-      return res.status(400).json({ error: 'Missing required fields: title, description' });
-    }
-
-    if (preblast && !start_date) {
-      return res.status(400).json({ error: 'A start date is required for pre-blast posts.' });
-    }
-
-    let preblastUrl = null;
-    if (preblast && preblast_content) {
-      try {
-        preblastUrl = await postPreblast(title, preblast_content, leader, location, start_date, link);
-      } catch (err) {
-        console.error('WordPress preblast post failed:', err.message);
-        return res.status(502).json({ error: `Failed to post to WordPress: ${err.message}` });
-      }
-    }
-
-    const [row] = await db.insert(submissions).values({
-      title,
-      leader: leader || null,
-      start_date: start_date || '',
-      start_time: start_time || null,
-      end_time: end_time || null,
-      location: location || null,
-      description,
-      link: link || null,
-      hero_image: hero_image || null,
-      video_url: video_url || null,
-      submitter_name: submitter_name || null,
-      submitter_email: submitter_email || null,
-      submitter_phone: submitter_phone || null,
-      preblast_url: preblastUrl,
-      preblast_content: (preblast && preblast_content) ? preblast_content : null,
-    }).returning();
-
-    logAudit(row.id, 'created', row.title, { section: null });
-    res.status(201).json(row);
+    const { status, body } = await createSubmission(req.body);
+    res.status(status).json(body);
   } catch (err) {
     console.error('POST /api/submissions error:', err.message);
     res.status(500).json({ error: 'Failed to create submission' });
@@ -921,6 +964,24 @@ app.patch('/api/submissions/:id', requireAuth, async (req, res) => {
       .set(updates)
       .where(eq(submissions.id, id))
       .returning();
+
+    // Classic board compatibility: moving an entry out of Incoming into a section is its
+    // approval, and the section maps onto the matching tag.
+    if (section) {
+      if (existing.status !== 'approved') {
+        sqlite.prepare(`UPDATE submissions SET status = 'approved', approved_at = COALESCE(approved_at, CURRENT_TIMESTAMP) WHERE id = ?`).run(id);
+      }
+      sqlite.prepare(`INSERT OR IGNORE INTO submission_tags (submission_id, tag_id)
+        SELECT ?, id FROM tags WHERE legacy_section = ?`).run(id, section);
+    }
+    // Keep a single-date entry's occurrence in step with edits made on the classic board.
+    if (start_date !== undefined || start_time !== undefined || end_time !== undefined) {
+      const count = sqlite.prepare('SELECT COUNT(*) AS c FROM occurrences WHERE submission_id = ?').get(id).c;
+      if (count <= 1) {
+        const occ = legacyToOccurrence(row.start_date, row.start_time, row.end_time);
+        setOccurrences(sqlite, id, occ ? [occ] : []);
+      }
+    }
 
     // Audit log: section move
     if (section !== undefined && section !== existing.section) {
@@ -1632,6 +1693,20 @@ app.delete('/api/static/recurring-events/:id', requireAuth, (req, res) => {
   }
 });
 
+// Entries admin API (approval, occurrences, tags, Nan'tan message)
+registerEntryRoutes(app, { sqlite, requireAuth, logAudit, postPreblast, sanitizeHtml });
+
+// Public read-only API for the WordPress theme, and its shared-secret submission proxy
+registerPublicRoutes(app, {
+  sqlite,
+  sanitizeHtml,
+  loadRegionInputs: () => ({ statics: getStaticSections(DB_PATH), fngStats: getFngStats(DB_PATH), weeklyFngs: getWeeklyFngs(DB_PATH) }),
+  createSubmission,
+  upload,
+  makeLimiter,
+  windowMs: WINDOW_MS,
+});
+
 // Admin routes
 
 // POST /api/admin/login — Login
@@ -1658,9 +1733,12 @@ app.post('/api/admin/logout', (req, res) => {
   res.json({ success: true });
 });
 
-// Serve admin.html for /admin route
+// Admin: the entries list at /admin; the original kanban board stays available at /admin/classic
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+app.get('/admin/classic', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin-classic.html'));
 });
 
 // Serve newsletter-dark.html for /newsletter-dark route
@@ -1675,7 +1753,7 @@ app.get('/newsletter-dark', (req, res) => {
 
 // Serve the email-prepared HTML (juice-inlined, var() resolved) for testing
 app.get('/newsletter-email-preview', (req, res) => {
-  const filePath = path.join(__dirname, 'newsletter-dark.html');
+  const filePath = path.join(__dirname, req.query.layout === 'agenda' ? 'newsletter-agenda.html' : 'newsletter-dark.html');
   if (!existsSync(filePath)) {
     return res.status(404).send('Newsletter not generated yet. Use admin dashboard to generate.');
   }

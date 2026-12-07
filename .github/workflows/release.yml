@@ -1,0 +1,49 @@
+# Publishes a release of the Fort Weekly and Fort Stats plugins and the Fort theme when a tag like
+# v2026.12.07 is pushed (on master). The release has the three zips and updates.json, which the
+# installed plugins and theme read to offer (or auto-install) the update. See RELEASING.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tests (PHP 8.3)
+        run: |
+          docker run --rm -v "$PWD/wordpress-plugin/fort-weekly":/p -w /p php:8.3.36-cli php tests/run.php
+          docker run --rm -v "$PWD/wordpress-plugin/fort-stats":/p -w /p php:8.3.36-cli php tests/run.php
+
+      - name: No secrets in the history (gitleaks)
+        run: docker run --rm -v "$PWD":/repo zricethezav/gitleaks:v8.21.2 git --log-opts=--all --no-banner /repo
+
+      - name: Versions, headers and the updater copies
+        run: bash scripts/release-check.sh "$GITHUB_REF_NAME"
+
+      - name: Build the zips and updates.json
+        run: |
+          bash scripts/build-plugin-zip.sh
+          bash scripts/build-theme-zip.sh
+          bash scripts/release-manifest.sh "$GITHUB_REF_NAME" > dist/updates.json
+          python3 -m json.tool dist/updates.json
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/fort-weekly.zip dist/fort-stats.zip dist/fort-theme.zip dist/updates.json \
+            --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

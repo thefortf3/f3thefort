@@ -1,0 +1,130 @@
+/* Fort Weekly admin */
+
+/* Events list */
+.post-type-fort_event .column-title { width: auto; }
+.post-type-fort_event .column-title .row-title { overflow-wrap: anywhere; }
+.post-type-fort_event .column-fort_next { width: 9.5em; }
+.post-type-fort_event .column-fort_tags { width: 9em; }
+.post-type-fort_event .column-fort_q { width: 9em; }
+.post-type-fort_event .column-fort_flags { width: 8em; }
+.post-type-fort_event .column-fort_flyer { width: 56px; }
+.post-type-fort_event .column-fort_from { width: 14em; overflow-wrap: anywhere; }
+.fortw-warn { color: #b32d2e; font-weight: 600; font-size: 12px; }
+
+/* The approval queue: what it is at a glance, and the decision buttons always showing. */
+.fortw-queue .column-title { width: 22%; }
+.fortw-queue .column-fort_about { width: auto; }
+.fortw-queue .column-fort_next { width: 10em; }
+.fortw-queue .column-fort_flyer { width: 64px; }
+.fortw-queue .fortw-excerpt { margin: 0 0 4px; color: #1d2327; }
+.fortw-queue .column-fort_about p { margin: 0 0 4px; }
+.fortw-queue .row-title { font-size: 14px; }
+.fortw-queue .row-actions { position: static; left: auto; padding-top: 6px; color: #a7aaad; }
+.fortw-queue .row-actions .fortw_approve a, .fortw-queue .row-actions .fortw_reject a {
+	display: inline-block; padding: 2px 10px; border: 1px solid; border-radius: 3px; text-decoration: none; line-height: 1.8;
+}
+.fortw-queue .row-actions .fortw_approve a { background: #00a32a; border-color: #00a32a; color: #fff; }
+.fortw-queue .row-actions .fortw_approve a:hover { background: #008a20; }
+.fortw-queue .row-actions .fortw_reject a { color: #b32d2e; border-color: #b32d2e; background: #fff; }
+.fortw-queue .fortw-thumb { width: 56px; max-height: 76px; }
+@media screen and (max-width: 782px) {
+	.fortw-queue .column-title { width: auto; }
+	/* On a phone, keep what's needed to decide (when, details) visible instead of folded away. */
+	/* (More specific than WordPress's rule that folds these away on phones.) */
+	.fortw-queue .wp-list-table tr:not(.inline-edit-row):not(.no-items) .column-primary ~ td.column-fort_next,
+	.fortw-queue .wp-list-table tr:not(.inline-edit-row):not(.no-items) .column-primary ~ td.column-fort_about { display: block; }
+	.fortw-queue .row-actions .fortw_approve a, .fortw-queue .row-actions .fortw_reject a { padding: 6px 14px; }
+}
+.fortw-date b { font-weight: 600; letter-spacing: 0.02em; }
+.fortw-time { font-family: Menlo, Consolas, monospace; font-size: 12px; color: #50575e; }
+.fortw-dim { color: #646970; font-size: 12px; }
+.fortw-tag {
+	display: inline-block; margin: 0 4px 3px 0; padding: 1px 7px; border-radius: 3px; font-size: 11px; font-weight: 600;
+	color: #1d2327; background: color-mix(in srgb, var(--c) 28%, #fff); border: 1px solid var(--c);
+}
+.fortw-flag { display: inline-block; margin: 0 4px 3px 0; padding: 1px 6px; border-radius: 3px; font-size: 11px; }
+.fortw-flag--featured { background: #fcf0d4; color: #6b4b00; }
+.fortw-flag--held { background: #e7eef6; color: #23466b; }
+.fortw-thumb { display: block; width: 48px; height: auto; max-height: 64px; object-fit: contain; border: 1px solid #dcdcde; background: #f6f7f7; }
+.row-actions .fortw_approve a { color: #008a20; font-weight: 600; }
+.row-actions .fortw_reject a { color: #b32d2e; }
+
+/* Edit screen */
+.fortw-rows { max-width: 760px; }
+.fortw-rows td { vertical-align: middle; }
+.fortw-rows input[type=text], .fortw-rows input[type=url] { width: 100%; }
+.fortw-row-tools { white-space: nowrap; width: 5em; text-align: right; }
+.fortw-row-tools .button-link, .fortw-remove-row { font-size: 15px; padding: 2px 4px; text-decoration: none; }
+.fortw-status { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #f0f0f1; font-weight: 600; }
+.fortw-status--ok { background: #edfaef; color: #00450c; }
+.fortw-status--wait { background: #fcf9e8; color: #614a00; }
+.fortw-status--bad { background: #fcf0f1; color: #8a2424; }
+
+/* Region */
+.fortw-region .fortw-rows { max-width: 1100px; }
+.fortw-image-preview { display: block; max-width: 240px; height: auto; margin-bottom: 8px; border: 1px solid #dcdcde; }
+.fortw-image-pick [hidden] { display: none; }
+
+/* Newsletter */
+.fortw-nl-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0 6px; }
+.fortw-nl-widths .button[aria-pressed=true] { background: #2271b1; color: #fff; border-color: #2271b1; }
+.fortw-inline { display: inline; margin: 0; }
+.fortw-nl-preview { display: block; margin-top: 12px; border: 1px solid #c3c4c7; background: #0d0e10; max-width: 100%; }
+
+/* Agenda-style events list: date badge · event · flyer */
+.post-type-fort_event .column-fort_event { width: auto; }
+.post-type-fort_event .column-fort_flyer { width: 72px; }
+.post-type-fort_event .column-fort_flyer .fortw-thumb { width: 56px; max-height: 76px; }
+.fortw-ev { display: flex; gap: 14px; align-items: flex-start; }
+.fortw-ev__date {
+	flex: 0 0 56px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+	padding: 6px 0 7px; border-radius: 6px; line-height: 1.05; text-align: center;
+	background: #f6f7f7; border: 1px solid #dcdcde; color: #50575e;
+}
+.fortw-ev__dow, .fortw-ev__mon { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
+.fortw-ev__day { font-size: 22px; font-weight: 700; margin: 2px 0; }
+.fortw-ev__date--today { background: #d4a03c; border-color: #b8862a; color: #1d1a12; }
+.fortw-ev__date--soon { background: #fcf3dc; border-color: #e6c77e; color: #6b4b00; }
+.fortw-ev__date--later { background: #eaf1f8; border-color: #b9cfe4; color: #23466b; }
+.fortw-ev__date--past { opacity: 0.6; }
+.fortw-ev__date--ongoing .fortw-ev__day { font-size: 20px; }
+.fortw-ev__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fortw-ev__title { font-size: 14px; line-height: 1.35; }
+.fortw-ev__title .row-title { overflow-wrap: anywhere; }
+.fortw-ev__meta { color: #50575e; font-size: 13px; overflow-wrap: anywhere; }
+.fortw-ev__chips { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.fortw-ev__chips .fortw-tag, .fortw-ev__chips .fortw-flag { margin: 0; }
+.fortw-ev__state { margin-left: 6px; padding: 1px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; background: #f0f0f1; color: #50575e; vertical-align: 1px; }
+.fortw-ev__state--pending { background: #fcf9e8; color: #614a00; }
+.fortw-ev__state--fort_rejected { background: #fcf0f1; color: #8a2424; }
+.post-type-fort_event .column-fort_event .row-actions { padding-left: 70px; }
+@media screen and (max-width: 782px) {
+	/* WordPress keeps row actions off-screen until hover but still reserves their height on narrow
+	   screens; show them, under the title. */
+	.post-type-fort_event .column-fort_event .row-actions {
+		position: static; left: auto; display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; padding: 6px 0 0 70px; font-size: 13px;
+	}
+	.post-type-fort_event .column-fort_event .row-actions > span { padding: 0; }
+	.post-type-fort_event .column-fort_event .row-actions a { padding: 4px 0; }
+}
+
+/* Proposed changes */
+.fortw-diff th[scope=row] { width: 9em; }
+.fortw-diff td { vertical-align: top; }
+.fortw-diff__old { color: #8a2424; background: #fcf0f1; }
+.fortw-diff__new { color: #00450c; background: #edfaef; }
+.fortw-thumb--big { width: 120px; max-height: 160px; }
+.fortw-editlink input { margin: 4px 0; font-size: 12px; }
+
+/* Fort Weekly → Guide: a readable column with a contents bar. */
+.fortw-guide { max-width: 880px; }
+.fortw-guide h2 { margin-top: 2.2em; padding-top: 0.4em; font-size: 1.45em; scroll-margin-top: 48px; }
+.fortw-guide p, .fortw-guide li { font-size: 14px; line-height: 1.6; max-width: 760px; }
+.fortw-guide li { margin-bottom: 0.4em; }
+.fortw-guide ol, .fortw-guide ul { margin-left: 1.6em; }
+.fortw-guide ul { list-style: disc; }
+.fortw-guide ul ul { list-style: circle; margin-top: 0.4em; }
+.fortw-guide table.widefat { margin: 12px 0 16px; }
+.fortw-guide table.widefat td, .fortw-guide table.widefat th { font-size: 13px; line-height: 1.5; vertical-align: top; }
+.fortw-guide__toc { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 8px; padding: 10px 14px; background: #fff; border: 1px solid #dcdcde; }
+.fortw-guide__toc a { text-decoration: none; }
