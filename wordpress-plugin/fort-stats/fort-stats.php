@@ -3,11 +3,12 @@
  * Plugin Name:       Fort Stats
  * Plugin URI:        https://f3thefort.com
  * Description:       The Fort's workout stats (leaderboards, AOs, streaks, FNGs), backblasts and Q schedule, inside WordPress. Reads the stats Supabase project over HTTPS; replaces the separate stats.f3thefort.com server.
- * Version:           0.2.0
- * Requires at least: 6.0
+ * Version:           0.3.0
+ * Requires at least: 6.1
  * Requires PHP:      8.3
  * Author:            F3 The Fort
  * License:           GPL-2.0-or-later
+ * Update URI:        https://github.com/thefortf3/f3thefort
  * Text Domain:       fort-stats
  *
  * @package FortStats
@@ -15,13 +16,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FORT_STATS_VERSION', '0.2.0' );
+define( 'FORT_STATS_VERSION', '0.3.0' );
 define( 'FORT_STATS_FILE', __FILE__ );
 define( 'FORT_STATS_DIR', __DIR__ );
 
 foreach ( glob( __DIR__ . '/includes/pure/*.php' ) as $fstats_file ) {
 	require_once $fstats_file;
 }
+require_once __DIR__ . '/includes/github-updates.php';
+Fort_GitHub_Updates::plugin( __FILE__, 'fort-stats' );
 require_once __DIR__ . '/includes/rest-source.php';
 require_once __DIR__ . '/includes/sources.php';
 require_once __DIR__ . '/includes/api.php';

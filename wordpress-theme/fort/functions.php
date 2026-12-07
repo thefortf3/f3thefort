@@ -11,8 +11,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FORT_THEME_VERSION', '0.8.0' );
+define( 'FORT_THEME_VERSION', '0.9.0' );
 
+require_once __DIR__ . '/inc/github-updates.php';
+Fort_GitHub_Updates::theme( basename( __DIR__ ), 'fort' );
 require_once __DIR__ . '/inc/config.php';
 require_once __DIR__ . '/inc/api.php';
 require_once __DIR__ . '/inc/helpers.php';
@@ -180,6 +182,18 @@ function fort_is_event_page() {
 }
 
 add_action( 'after_switch_theme', 'flush_rewrite_rules' );
+
+// After an update (which doesn't switch the theme), put its addresses back in WordPress's list once.
+add_action(
+	'init',
+	function () {
+		if ( get_option( 'fort_theme_rewrite_version' ) !== FORT_THEME_VERSION ) {
+			flush_rewrite_rules( false );
+			update_option( 'fort_theme_rewrite_version', FORT_THEME_VERSION );
+		}
+	},
+	99
+);
 
 /** The backblast for a /backblasts/<id>/ request (loaded once). */
 function fort_current_backblast() {

@@ -19,8 +19,9 @@ steps for switching over.
 
 ## Branches
 
-- `master`: what's in production (the Node app).
-- `feature/wordpress-native`: the WordPress plugins and theme. Most current work is here.
+- `master`: the WordPress plugins and theme, and the legacy Node app until it retires. Releases
+  are tagged here (see [`RELEASING.md`](RELEASING.md)).
+- `feature/wordpress-native`: where the WordPress work was built; merged into `master`.
 - `feature/site-and-newsletter`: an earlier step towards the WordPress site; kept for history.
 
 ## Where the data comes from
@@ -106,8 +107,10 @@ scripts/build-plugin-zip.sh    # → dist/fort-weekly.zip (with the email CSS in
 scripts/build-theme-zip.sh     # → dist/fort-theme.zip
 ```
 
-Upload them in wp-admin (Plugins → Add New → Upload, Appearance → Themes → Add New → Upload). The
-zips leave out tests and dev files. Each plugin's README lists the `wp-config.php` constants it
+The first time, upload them in wp-admin (Plugins → Add New → Upload, Appearance → Themes → Add New
+→ Upload). After that they update from GitHub releases: tag `master` and the Release workflow
+publishes the zips, which the sites pick up (see [`RELEASING.md`](RELEASING.md)). The zips leave
+out tests and dev files. Each plugin's README lists the `wp-config.php` constants it
 reads and its switch-over steps.
 
 The legacy app deploys with `scripts/deploy.sh` (a Docker image shipped to the VPS); see

@@ -3,11 +3,12 @@
  * Plugin Name:       Fort Weekly
  * Plugin URI:        https://f3thefort.com
  * Description:       The Fort's events, approvals, region info and The Fort Weekly newsletter, inside WordPress. PAX submit events, editors approve them, and approved events appear on the site and in the next issue.
- * Version:           0.3.3
- * Requires at least: 6.0
+ * Version:           0.4.0
+ * Requires at least: 6.1
  * Requires PHP:      8.3
  * Author:            F3 The Fort
  * License:           GPL-2.0-or-later
+ * Update URI:        https://github.com/thefortf3/f3thefort
  * Text Domain:       fort-weekly
  *
  * @package FortWeekly
@@ -15,13 +16,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FORT_WEEKLY_VERSION', '0.3.3' );
+define( 'FORT_WEEKLY_VERSION', '0.4.0' );
 define( 'FORT_WEEKLY_FILE', __FILE__ );
 define( 'FORT_WEEKLY_DIR', __DIR__ );
 
 foreach ( glob( __DIR__ . '/includes/pure/*.php' ) as $fortw_file ) {
 	require_once $fortw_file;
 }
+require_once __DIR__ . '/includes/github-updates.php';
+Fort_GitHub_Updates::plugin( __FILE__, 'fort-weekly' );
 require_once __DIR__ . '/includes/model.php';
 require_once __DIR__ . '/includes/entries.php';
 require_once __DIR__ . '/includes/public.php';
@@ -61,6 +64,19 @@ function fortw_deactivate() {
 	wp_clear_scheduled_hook( 'fortw_daily' );
 	flush_rewrite_rules();
 }
+
+// After an update (which doesn't run the activation hook), put the events' addresses back in
+// WordPress's list once, in case they changed.
+add_action(
+	'init',
+	function () {
+		if ( get_option( 'fortw_rewrite_version' ) !== FORT_WEEKLY_VERSION ) {
+			flush_rewrite_rules( false );
+			update_option( 'fortw_rewrite_version', FORT_WEEKLY_VERSION );
+		}
+	},
+	99
+);
 
 // Roles are stored in the database, so re-sync them when the plugin version changes.
 add_action(
